@@ -21,6 +21,7 @@ package com.opennotes.notes.presentation.addEditNote.components
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,6 +43,7 @@ fun TransParentHintTextField(
     onValueChange: (String) -> Unit,
     textStyle: TextStyle = TextStyle(),
     singleLine: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onFocusChange: (FocusState) -> Unit,
     focusRequester: FocusRequester,
 ) {
@@ -51,6 +53,7 @@ fun TransParentHintTextField(
         value = text,
         onValueChange = onValueChange,
         singleLine = singleLine,
+        keyboardOptions = keyboardOptions,
         textStyle = textStyle,
         cursorBrush = SolidColor(textStyle.color),
         interactionSource = interactionSource,
@@ -84,6 +87,7 @@ fun TransParentHintTextField(
     onValueChange: (TextFieldValue) -> Unit,
     textStyle: TextStyle = TextStyle(),
     singleLine: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onFocusChange: (FocusState) -> Unit,
     focusRequester: FocusRequester,
 ) {
@@ -93,6 +97,7 @@ fun TransParentHintTextField(
         value = textFieldValue,
         onValueChange = onValueChange,
         singleLine = singleLine,
+        keyboardOptions = keyboardOptions,
         textStyle = textStyle,
         cursorBrush = SolidColor(textStyle.color),
         interactionSource = interactionSource,
