@@ -79,6 +79,9 @@ class AddEditNoteViewModel
             )
         val noteColor: State<Int> = _noteColor
 
+        private val _hasUnsavedChanges = mutableStateOf(false)
+        val hasUnsavedChanges: State<Boolean> = _hasUnsavedChanges
+
         private val _noteTimestamp = mutableStateOf<Long?>(null)
         val noteTimestamp: State<Long?> = _noteTimestamp
 
@@ -97,16 +100,20 @@ class AddEditNoteViewModel
         private var currentNoteId: Int? = null
         private var currentIsPinned: Boolean = false
         private var autoSaveJob: Job? = null
+        private var isAutoSavePaused = false
 
         // Track if reminder was manually changed in this session to prevent overwrite from DB fetch
         private var isReminderDirty = false
 
         private fun triggerAutoSave() {
+            if (isAutoSavePaused) return
             autoSaveJob?.cancel()
             autoSaveJob =
                 viewModelScope.launch {
                     delay(1000L)
-                    saveNoteInternal()
+                    if (!isAutoSavePaused) {
+                        saveNoteInternal()
+                    }
                 }
         }
 
@@ -177,6 +184,7 @@ class AddEditNoteViewModel
         private suspend fun saveNoteInternal(): Int? {
             val title = noteTitle.value.text
             val content = noteContent.value.text
+            val color = noteColor.value
             if (title.isBlank() && content.isBlank()) {
                 return null
             }
@@ -209,7 +217,7 @@ class AddEditNoteViewModel
                     Note(
                         title = title,
                         content = content,
-                        color = noteColor.value,
+                        color = color,
                         createdAt = createdAt,
                         updatedAt = now,
                         isPinned = currentIsPinned,
@@ -225,6 +233,13 @@ class AddEditNoteViewModel
                 }
 
                 isReminderDirty = false
+                // Only mark clean if no newer edits arrived while the write was in flight.
+                if (_noteTitle.value.text == title &&
+                    _noteContent.value.text == content &&
+                    _noteColor.intValue == color
+                ) {
+                    _hasUnsavedChanges.value = false
+                }
                 return insertedId
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -285,6 +300,7 @@ class AddEditNoteViewModel
                 is AddEditNoteEvent.EnteredTitle -> {
                     _noteTitle.value = noteTitle.value.copy(text = event.value)
                     savedStateHandle["title"] = event.value
+                    _hasUnsavedChanges.value = true
                     triggerAutoSave()
                 }
                 is AddEditNoteEvent.ChangeTitleFocus -> {
@@ -296,23 +312,26 @@ class AddEditNoteViewModel
                 is AddEditNoteEvent.EnteredContent -> {
                     _noteContent.value = _noteContent.value.copy(text = event.value)
                     savedStateHandle["content"] = event.value
+                    _hasUnsavedChanges.value = true
                     triggerAutoSave()
                 }
                 is AddEditNoteEvent.ChangeColor -> {
                     _noteColor.intValue = event.color
                     savedStateHandle["color"] = event.color
+                    _hasUnsavedChanges.value = true
                     triggerAutoSave()
                 }
                 is AddEditNoteEvent.SaveNote -> {
+                    isAutoSavePaused = false
                     autoSaveJob?.cancel()
                     viewModelScope.launch {
                         if (noteTitle.value.text.isBlank() && noteContent.value.text.isBlank()) {
-                            _eventFlow.emit(UiEvent.SavedNote)
+                            _eventFlow.emit(UiEvent.SavedNote(saved = false))
                             return@launch
                         }
                         val resultId = saveNoteInternal()
                         if (resultId != null) {
-                            _eventFlow.emit(UiEvent.SavedNote)
+                            _eventFlow.emit(UiEvent.SavedNote(saved = true))
                         } else {
                             _eventFlow.emit(
                                 UiEvent.ShowSnackbar(
@@ -320,6 +339,22 @@ class AddEditNoteViewModel
                                 ),
                             )
                         }
+                    }
+                }
+                is AddEditNoteEvent.DiscardAndExit -> {
+                    isAutoSavePaused = false
+                    autoSaveJob?.cancel()
+                    _hasUnsavedChanges.value = false
+                    viewModelScope.launch { _eventFlow.emit(UiEvent.SavedNote(saved = false)) }
+                }
+                is AddEditNoteEvent.PauseAutoSave -> {
+                    isAutoSavePaused = true
+                    autoSaveJob?.cancel()
+                }
+                is AddEditNoteEvent.ResumeAutoSave -> {
+                    isAutoSavePaused = false
+                    if (_hasUnsavedChanges.value) {
+                        triggerAutoSave()
                     }
                 }
                 is AddEditNoteEvent.ChangeContentFocus -> {
@@ -342,6 +377,7 @@ class AddEditNoteViewModel
                                     }
                                 _noteContent.value = _noteContent.value.copy(text = newText)
                                 savedStateHandle["content"] = newText
+                                _hasUnsavedChanges.value = true
                             } else {
                                 _eventFlow.emit(UiEvent.ShowSnackbar(messageResId = R.string.error_insert_image))
                             }
@@ -391,6 +427,8 @@ class AddEditNoteViewModel
                 val messageResId: Int? = null,
             ) : UiEvent()
 
-            object SavedNote : UiEvent()
+            data class SavedNote(
+                val saved: Boolean,
+            ) : UiEvent()
         }
     }

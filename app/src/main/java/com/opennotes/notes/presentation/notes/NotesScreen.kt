@@ -52,9 +52,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.opennotes.R
 import com.opennotes.notes.domain.model.Note
 import com.opennotes.notes.presentation.notes.components.NoteItem
+import com.opennotes.notes.presentation.util.NOTE_SAVED_RESULT
 import com.opennotes.notes.presentation.util.Screen
 import com.opennotes.settings.domain.model.NotesLayout
 import com.opennotes.settings.presentation.SettingsViewModel
@@ -75,6 +77,15 @@ fun NotesScreen(
     val scope = rememberCoroutineScope()
     val notesPendingDeleteState = remember { mutableStateOf<Set<Note>?>(null) }
     var showSortSheet by remember { mutableStateOf(false) }
+
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    LaunchedEffect(currentBackStackEntry) {
+        val savedStateHandle = currentBackStackEntry?.savedStateHandle ?: return@LaunchedEffect
+        if (savedStateHandle.get<Boolean>(NOTE_SAVED_RESULT) == true) {
+            savedStateHandle[NOTE_SAVED_RESULT] = false
+            snackbarHostState.showSnackbar(context.getString(R.string.note_saved_msg))
+        }
+    }
 
     BackHandler(enabled = state.selectedNotes.isNotEmpty()) {
         viewModel.onEvent(NotesEvent.ClearSelection)

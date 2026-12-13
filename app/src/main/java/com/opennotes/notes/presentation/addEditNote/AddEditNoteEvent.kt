@@ -47,6 +47,12 @@ sealed class AddEditNoteEvent {
 
     object SaveNote : AddEditNoteEvent()
 
+    object DiscardAndExit : AddEditNoteEvent()
+
+    object PauseAutoSave : AddEditNoteEvent()
+
+    object ResumeAutoSave : AddEditNoteEvent()
+
     data class SetReminder(
         val timestamp: Long?,
         val repeatInterval: Long? = null,

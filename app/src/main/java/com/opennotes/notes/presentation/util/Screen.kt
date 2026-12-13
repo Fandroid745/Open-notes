@@ -18,6 +18,8 @@
 
 package com.opennotes.notes.presentation.util
 
+const val NOTE_SAVED_RESULT = "note_saved"
+
 sealed class Screen(
     val route: String,
 ) {
