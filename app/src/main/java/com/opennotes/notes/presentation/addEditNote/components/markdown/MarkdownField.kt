@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -103,7 +105,11 @@ fun MarkdownField(
                 onValueChange = onTitleChange,
                 onFocusChange = onTitleFocusChange,
                 singleLine = true,
-                keyboardOptions = noteKeyboardOptions,
+                keyboardOptions = noteKeyboardOptions.copy(imeAction = ImeAction.Next),
+                keyboardActions =
+                    KeyboardActions(
+                        onNext = { contentFocusRequester.requestFocus() },
+                    ),
                 textStyle = MaterialTheme.typography.headlineSmall.copy(color = contentColor),
                 focusRequester = titleFocusRequester,
                 modifier = Modifier.fillMaxWidth(),
