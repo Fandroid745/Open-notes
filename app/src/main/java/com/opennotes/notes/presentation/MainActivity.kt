@@ -18,8 +18,11 @@
 
 package com.opennotes.notes.presentation
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -48,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -57,6 +61,9 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.opennotes.R
 import com.opennotes.notes.presentation.addEditNote.AddEditNoteScreen
+import com.opennotes.notes.presentation.incoming.IncomingNoteRequest
+import com.opennotes.notes.presentation.incoming.IncomingNoteState
+import com.opennotes.notes.presentation.incoming.IncomingNoteViewModel
 import com.opennotes.notes.presentation.notes.NotesScreen
 import com.opennotes.notes.presentation.util.Screen
 import com.opennotes.settings.domain.model.ThemeMode
@@ -75,6 +82,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
+    private val incomingNoteViewModel: IncomingNoteViewModel by viewModels()
 
     private lateinit var biometricPrompt: BiometricPrompt
 
@@ -83,6 +91,10 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         splashScreen.setKeepOnScreenCondition { !settingsViewModel.isLoaded.value }
+
+        if (savedInstanceState == null) {
+            intent.toIncomingNoteRequest()?.let(incomingNoteViewModel::enqueue)
+        }
 
         biometricPrompt =
             BiometricPrompt(
@@ -110,6 +122,8 @@ class MainActivity : AppCompatActivity() {
             val currentSettings by settingsViewModel.settings.collectAsState()
             val isAppUnlocked by settingsViewModel.isAppUnlocked.collectAsState()
             val isLoaded by settingsViewModel.isLoaded.collectAsState()
+            val incomingState by incomingNoteViewModel.state.collectAsState()
+            val pendingImport by incomingNoteViewModel.pending.collectAsState()
 
             val showContent = isLoaded && (!currentSettings.biometricLock || isAppUnlocked)
 
@@ -148,6 +162,33 @@ class MainActivity : AppCompatActivity() {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     if (showContent) {
                         val navController = rememberNavController()
+
+                        LaunchedEffect(pendingImport) {
+                            if (pendingImport != null) {
+                                incomingNoteViewModel.importPending()
+                            }
+                        }
+
+                        LaunchedEffect(incomingState) {
+                            when (val state = incomingState) {
+                                is IncomingNoteState.Imported -> {
+                                    incomingNoteViewModel.consume()
+                                    navController.navigate(
+                                        "${Screen.AddEditNoteScreen.route}?noteId=${state.noteId}",
+                                    )
+                                }
+
+                                is IncomingNoteState.Error -> {
+                                    incomingNoteViewModel.consume()
+                                    Toast.makeText(this@MainActivity, state.message, Toast.LENGTH_LONG).show()
+                                }
+
+                                IncomingNoteState.Idle,
+                                IncomingNoteState.Importing,
+                                -> Unit
+                            }
+                        }
+
                         NavHost(
                             navController = navController,
                             startDestination = Screen.NotesScreen.route,
@@ -272,6 +313,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.toIncomingNoteRequest()?.let(incomingNoteViewModel::enqueue)
+    }
+
     private fun handleBiometricError(
         errorCode: Int,
         onComplete: () -> Unit,
@@ -295,3 +342,30 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+
+/**
+ * Converts an external "open with" or share intent into the small request the import
+ * ViewModel understands. Unsupported schemes and empty payloads are ignored.
+ */
+private fun Intent.toIncomingNoteRequest(): IncomingNoteRequest? =
+    when (action) {
+        Intent.ACTION_VIEW -> data?.toIncomingFileRequest()
+        Intent.ACTION_SEND -> {
+            val stream = IntentCompat.getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java)
+            stream?.toIncomingFileRequest()
+                ?: getCharSequenceExtra(Intent.EXTRA_TEXT)
+                    ?.toString()
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { text ->
+                        IncomingNoteRequest.Text(
+                            text = text,
+                            subject = getStringExtra(Intent.EXTRA_SUBJECT) ?: getStringExtra(Intent.EXTRA_TITLE),
+                        )
+                    }
+        }
+        else -> null
+    }
+
+private fun Uri.toIncomingFileRequest(): IncomingNoteRequest.File? =
+    takeIf { scheme == "content" || scheme == "file" }
+        ?.let { IncomingNoteRequest.File(toString()) }

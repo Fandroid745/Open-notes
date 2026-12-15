@@ -136,9 +136,10 @@
     <string name="export_notes_title">Export Notes</string>
     <string name="export_notes_subtitle">Save your notes to a ZIP archive</string>
     <string name="import_notes_title">Import Notes</string>
-    <string name="import_notes_subtitle">Load notes from a JSON or ZIP backup</string>
+    <string name="import_notes_subtitle">Load notes from a JSON/ZIP backup or a text/Markdown file</string>
     <string name="notes_exported_msg">Notes exported successfully</string>
     <string name="notes_imported_msg">Notes imported</string>
+    <string name="note_imported_msg">Note imported</string>
     <string name="about_title">About</string>
     <string name="color_scheme_title">Color Scheme</string>
     <string name="dynamic_label">Dynamic</string>

@@ -32,6 +32,7 @@ import com.opennotes.notes.domain.usecase.DeleteNote
 import com.opennotes.notes.domain.usecase.ExportUseCases
 import com.opennotes.notes.domain.usecase.GetNote
 import com.opennotes.notes.domain.usecase.GetNotes
+import com.opennotes.notes.domain.usecase.ImportTextNote
 import com.opennotes.notes.domain.usecase.ImportUseCases
 import com.opennotes.notes.domain.usecase.NoteUseCases
 import com.opennotes.notes.domain.usecase.SearchNotesUseCase
@@ -87,6 +88,7 @@ object AppModule {
             getNotes = GetNotes(repository),
             searchNotes = SearchNotesUseCase(repository),
             importNotes = ImportUseCases(repository, fileHandler, jsonHandler),
+            importTextNote = ImportTextNote(repository, fileHandler),
             exportNotes = ExportUseCases(repository, fileHandler, jsonHandler),
         )
 }

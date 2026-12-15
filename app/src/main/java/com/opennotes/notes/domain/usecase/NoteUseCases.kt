@@ -25,5 +25,6 @@ data class NoteUseCases(
     val getNotes: GetNotes,
     val searchNotes: SearchNotesUseCase,
     val importNotes: ImportUseCases,
+    val importTextNote: ImportTextNote,
     val exportNotes: ExportUseCases,
 )
