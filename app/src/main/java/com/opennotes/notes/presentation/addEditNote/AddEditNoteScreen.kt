@@ -76,6 +76,9 @@ import com.opennotes.notes.presentation.addEditNote.components.FormatToolbar
 import com.opennotes.notes.presentation.addEditNote.components.ReminderDialog
 import com.opennotes.notes.presentation.addEditNote.components.markdown.MarkdownField
 import com.opennotes.notes.presentation.addEditNote.components.markdown.MarkdownFormatter
+import com.opennotes.notes.presentation.addEditNote.components.markdown.continueChecklistOnEnter
+import com.opennotes.notes.presentation.addEditNote.components.markdown.findChecklistMarkerAt
+import com.opennotes.notes.presentation.addEditNote.components.markdown.toggleChecklistMarker
 import com.opennotes.notes.presentation.util.formatToDateTime
 import com.opennotes.settings.presentation.CustomColorDialog
 import com.opennotes.ui.theme.NoteColorPalette
@@ -424,9 +427,27 @@ fun AddEditNoteScreen(
                         titleFocusRequester = titleFocusRequester,
                         onTitleChange = { viewModel.onEvent(AddEditNoteEvent.EnteredTitle(it)) },
                         onTitleFocusChange = { viewModel.onEvent(AddEditNoteEvent.ChangeTitleFocus(it)) },
-                        onContentChange = {
-                            contentTextFieldValue = it
-                            viewModel.onEvent(AddEditNoteEvent.EnteredContent(it.text))
+                        onContentChange = { newValue ->
+                            val adjusted =
+                                if (markdownEnabled) {
+                                    continueChecklistOnEnter(
+                                        previous = contentTextFieldValue,
+                                        current = newValue,
+                                    )
+                                } else {
+                                    newValue
+                                }
+                            contentTextFieldValue = adjusted
+                            viewModel.onEvent(AddEditNoteEvent.EnteredContent(adjusted.text))
+                        },
+                        onContentTap = {
+                            val value = contentTextFieldValue
+                            val marker = findChecklistMarkerAt(value.text, value.selection)
+                            if (marker != null) {
+                                val updated = toggleChecklistMarker(value, marker)
+                                contentTextFieldValue = updated
+                                viewModel.onEvent(AddEditNoteEvent.EnteredContent(updated.text))
+                            }
                         },
                         onContentFocusChange = {
                             viewModel.onEvent(

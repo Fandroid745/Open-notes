@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusState
@@ -39,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.opennotes.R
 import com.opennotes.notes.presentation.addEditNote.components.TransParentHintTextField
@@ -57,6 +59,7 @@ fun MarkdownField(
     onTitleFocusChange: (FocusState) -> Unit,
     onContentChange: (TextFieldValue) -> Unit,
     onContentFocusChange: (FocusState) -> Unit,
+    onContentTap: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (isPreviewMode) {
@@ -98,6 +101,14 @@ fun MarkdownField(
         }
     } else {
         val noteKeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+        val checklistTransformation =
+            remember(markdownEnabled, contentColor) {
+                if (markdownEnabled) {
+                    ChecklistVisualTransformation(uncheckedColor = contentColor)
+                } else {
+                    VisualTransformation.None
+                }
+            }
         Column(modifier = modifier) {
             TransParentHintTextField(
                 text = titleText,
@@ -133,6 +144,8 @@ fun MarkdownField(
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor),
                     singleLine = false,
                     keyboardOptions = noteKeyboardOptions,
+                    visualTransformation = checklistTransformation,
+                    onSingleTap = if (markdownEnabled) onContentTap else null,
                     focusRequester = contentFocusRequester,
                     modifier =
                         Modifier

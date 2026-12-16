@@ -223,11 +223,11 @@ fun MarkdownText(
                 val lineProcessors =
                     listOf(
                         HeadingProcessor(),
+                        CheckboxProcessor(),
                         ListItemProcessor(),
                         CodeBlockProcessor(),
                         QuoteProcessor(),
                         ImageInsertionProcessor(),
-                        CheckboxProcessor(),
                         LinkProcessor(),
                         HorizontalRuleProcessor(),
                     )
