@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Open Notes</string>
+    <string name="app_name_notes">Notes</string>
+    <string name="app_name_notepad">Bloc-notes</string>
     <string name="error_file_is_empty">Le fichier est vide</string>
     <string name="error_invalid_json">Format JSON invalide</string>
     <string name="error_no_notes_found">Aucune note trouvée dans le fichier</string>
@@ -17,6 +19,9 @@
     <string name="app_icon_change_message">Changer l’icône de l’application nécessite que l’application redémarre. Votre écran d’accueil peut se rafraîchir momentanément. Souhaitez-vous continuer ?</string>
     <string name="app_icon_restart">Redémarrer</string>
     <string name="app_icon_cancel">Annuler</string>
+    <string name="app_name_change_title">Changer le nom de l’appli ?</string>
+    <string name="app_name_change_message">Changer le nom de l’application nécessite que l’application redémarre. Votre écran d’accueil peut se rafraîchir momentanément. Souhaitez-vous continuer ?</string>
+    <string name="app_name_apply">Changer</string>
     <string name="support_github_sponsors">Soutenez-moi sur GitHub Sponsors</string>
     <string name="support_github_description">Un don mensuel ou ponctuel finance directement le développement</string>
     <string name="license_label">Licence</string>
@@ -72,6 +77,7 @@
     <string name="color_label">Couleur</string>
     <string name="theme_title">Thème</string>
     <string name="app_icon_color_title">Couleur de l’icône de l’appli</string>
+    <string name="app_name_title">Nom de l’application</string>
     <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>

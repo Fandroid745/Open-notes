@@ -166,7 +166,19 @@ fun AppearanceSettingsScreen(
                     currentIcon = settings.appIcon,
                     onIconChange = { selectedIcon ->
                         viewModel.setAppIcon(selectedIcon)
-                        AppIconManager.setAppIcon(context, selectedIcon)
+                        AppIconManager.setLauncherAppearance(context, selectedIcon, settings.appName)
+                    },
+                )
+            }
+            item {
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+            }
+            item {
+                AppNamePicker(
+                    currentName = settings.appName,
+                    onNameChange = { selectedName ->
+                        viewModel.setAppName(selectedName)
+                        AppIconManager.setLauncherAppearance(context, settings.appIcon, selectedName)
                     },
                 )
             }
