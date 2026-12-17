@@ -18,25 +18,132 @@
 
 package com.opennotes.ui.theme
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.opennotes.R
 
-val Apptypography =
+/**
+ * Roboto Flex variable font bundled under the SIL Open Font License 1.1.
+ * License text is packaged at assets/licenses/RobotoFlex-OFL.txt.
+ */
+@OptIn(ExperimentalTextApi::class)
+private fun robotoFlexFont(
+    weight: FontWeight,
+    style: FontStyle = FontStyle.Normal,
+): Font {
+    val variations =
+        if (style == FontStyle.Italic) {
+            FontVariation.Settings(
+                FontVariation.weight(weight.weight),
+                FontVariation.slant(-10f),
+            )
+        } else {
+            FontVariation.Settings(FontVariation.weight(weight.weight))
+        }
+
+    return Font(
+        resId = R.font.roboto_flex,
+        weight = weight,
+        style = style,
+        variationSettings = variations,
+    )
+}
+
+val RobotoFlex =
+    FontFamily(
+        robotoFlexFont(FontWeight.Normal),
+        robotoFlexFont(FontWeight.Medium),
+        robotoFlexFont(FontWeight.SemiBold),
+        robotoFlexFont(FontWeight.Bold),
+        robotoFlexFont(FontWeight.ExtraBold),
+        robotoFlexFont(FontWeight.Normal, FontStyle.Italic),
+        robotoFlexFont(FontWeight.Medium, FontStyle.Italic),
+        robotoFlexFont(FontWeight.SemiBold, FontStyle.Italic),
+        robotoFlexFont(FontWeight.Bold, FontStyle.Italic),
+        robotoFlexFont(FontWeight.ExtraBold, FontStyle.Italic),
+    )
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private val DefaultTypography = Typography()
+
+private fun TextStyle.expressive(
+    fontWeight: FontWeight,
+): TextStyle =
+    copy(
+        fontFamily = RobotoFlex,
+        fontWeight = fontWeight,
+        letterSpacing = 0.sp,
+    )
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+val AppTypography =
     Typography(
-        bodyLarge =
-            TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Normal,
-                fontSize = 16.sp,
+        displayLarge =
+            DefaultTypography.displayLarge.expressive(
+                fontWeight = FontWeight.ExtraBold,
+            ),
+        displayMedium =
+            DefaultTypography.displayMedium.expressive(
+                fontWeight = FontWeight.ExtraBold,
+            ),
+        displaySmall =
+            DefaultTypography.displaySmall.expressive(
+                fontWeight = FontWeight.Bold,
+            ),
+        headlineLarge =
+            DefaultTypography.headlineLarge.expressive(
+                fontWeight = FontWeight.Bold,
             ),
         headlineMedium =
-            TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
+            DefaultTypography.headlineMedium.expressive(
+                fontWeight = FontWeight.SemiBold,
             ),
-        // Add more styles as needed
+        headlineSmall =
+            DefaultTypography.headlineSmall.expressive(
+                fontWeight = FontWeight.SemiBold,
+            ),
+        titleLarge =
+            DefaultTypography.titleLarge.expressive(
+                fontWeight = FontWeight.SemiBold,
+            ),
+        titleMedium =
+            DefaultTypography.titleMedium.expressive(
+                fontWeight = FontWeight.Medium,
+            ),
+        titleSmall =
+            DefaultTypography.titleSmall.expressive(
+                fontWeight = FontWeight.Medium,
+            ),
+        bodyLarge =
+            DefaultTypography.bodyLarge.expressive(
+                fontWeight = FontWeight.Normal,
+            ),
+        bodyMedium =
+            DefaultTypography.bodyMedium.expressive(
+                fontWeight = FontWeight.Normal,
+            ),
+        bodySmall =
+            DefaultTypography.bodySmall.expressive(
+                fontWeight = FontWeight.Normal,
+            ),
+        labelLarge =
+            DefaultTypography.labelLarge.expressive(
+                fontWeight = FontWeight.Medium,
+            ),
+        labelMedium =
+            DefaultTypography.labelMedium.expressive(
+                fontWeight = FontWeight.Medium,
+            ),
+        labelSmall =
+            DefaultTypography.labelSmall.expressive(
+                fontWeight = FontWeight.Medium,
+            ),
     )
