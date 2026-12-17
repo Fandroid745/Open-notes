@@ -28,23 +28,34 @@ import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
- * Adds double-tap word selection and triple-tap paragraph selection to a text field.
+ * Adds single-tap, double-tap word selection and triple-tap paragraph selection to a text field.
  *
  * The legacy `BasicTextField` only offers long-press selection for touch input, so this
- * detector watches for successive taps and applies the selection itself. It never consumes
- * events, which keeps cursor placement, long-press selection and drags working as before.
- * Mouse input is skipped because Compose already handles multi-click selection for mice.
+ * detector watches for successive taps and reports them itself. It never consumes events,
+ * which keeps cursor placement, long-press selection and drags working as before. Mouse input
+ * is skipped because Compose already handles multi-click selection for mice.
+ *
+ * A single tap is reported only after the double-tap timeout, so the first tap of a double
+ * tap never triggers a single-tap action.
  */
 internal fun Modifier.multiTapSelection(
     textLayout: () -> TextLayoutResult?,
     onSelect: (TextRange) -> Unit,
+    onSingleTap: (() -> Unit)? = null,
 ): Modifier =
     pointerInput(Unit) {
+        coroutineScope {
+        val scope = this
         var tapCount = 0
         var lastTapUpTime = 0L
         var lastTapPosition = Offset.Zero
+        var singleTapJob: Job? = null
 
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
@@ -71,6 +82,8 @@ internal fun Modifier.multiTapSelection(
             val upChange = up
             if (canceled || upChange == null) {
                 tapCount = 0
+                singleTapJob?.cancel()
+                singleTapJob = null
                 return@awaitEachGesture
             }
 
@@ -82,24 +95,53 @@ internal fun Modifier.multiTapSelection(
             lastTapUpTime = upChange.uptimeMillis
             lastTapPosition = upChange.position
 
-            val layout = textLayout() ?: return@awaitEachGesture
-            if (layout.layoutInput.text.isEmpty() || !layout.isPositionOnText(upChange.position)) {
-                return@awaitEachGesture
-            }
+            val layout = textLayout()
+            val onText =
+                layout != null &&
+                    layout.layoutInput.text.isNotEmpty() &&
+                    layout.isPositionOnText(upChange.position, viewConfiguration.touchSlop)
 
-            val offset = layout.getOffsetForPosition(upChange.position)
             when {
-                tapCount == 2 -> onSelect(layout.getWordBoundary(offset))
+                tapCount == 2 -> {
+                    singleTapJob?.cancel()
+                    singleTapJob = null
+                    if (onText && layout != null) {
+                        val offset = layout.getOffsetForPosition(upChange.position)
+                        onSelect(layout.getWordBoundary(offset))
+                    }
+                }
                 tapCount >= 3 -> {
-                    onSelect(paragraphSelectionAt(layout.layoutInput.text.text, offset))
+                    singleTapJob?.cancel()
+                    singleTapJob = null
+                    if (onText && layout != null) {
+                        val offset = layout.getOffsetForPosition(upChange.position)
+                        onSelect(paragraphSelectionAt(layout.layoutInput.text.text, offset))
+                    }
                     tapCount = 0
+                }
+                tapCount == 1 && onSingleTap != null -> {
+                    singleTapJob?.cancel()
+                    val timeout = viewConfiguration.doubleTapTimeoutMillis
+                    singleTapJob =
+                        scope.launch {
+                            delay(timeout)
+                            if (tapCount == 1) {
+                                tapCount = 0
+                                onSingleTap()
+                            }
+                        }
                 }
             }
         }
+        }
     }
 
-private fun TextLayoutResult.isPositionOnText(position: Offset): Boolean {
+private fun TextLayoutResult.isPositionOnText(
+    position: Offset,
+    padding: Float,
+): Boolean {
+    if (position.y < -padding || position.y > size.height + padding) return false
     val line = getLineForVerticalPosition(position.y)
-    return position.y in getLineTop(line)..getLineBottom(line) &&
-        position.x in getLineLeft(line)..getLineRight(line)
+    return position.y in (getLineTop(line) - padding)..(getLineBottom(line) + padding) &&
+        position.x in (getLineLeft(line) - padding)..(getLineRight(line) + padding)
 }
