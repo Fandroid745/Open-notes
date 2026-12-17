@@ -27,7 +27,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.opennotes.R
 
@@ -77,12 +76,11 @@ private val DefaultTypography = Typography()
 
 private fun TextStyle.expressive(
     fontWeight: FontWeight,
-    letterSpacing: TextUnit = this.letterSpacing,
 ): TextStyle =
     copy(
         fontFamily = RobotoFlex,
         fontWeight = fontWeight,
-        letterSpacing = letterSpacing,
+        letterSpacing = 0.sp,
     )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -91,12 +89,10 @@ val AppTypography =
         displayLarge =
             DefaultTypography.displayLarge.expressive(
                 fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.5).sp,
             ),
         displayMedium =
             DefaultTypography.displayMedium.expressive(
                 fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.25).sp,
             ),
         displaySmall =
             DefaultTypography.displaySmall.expressive(
@@ -105,12 +101,10 @@ val AppTypography =
         headlineLarge =
             DefaultTypography.headlineLarge.expressive(
                 fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.25).sp,
             ),
         headlineMedium =
             DefaultTypography.headlineMedium.expressive(
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = (-0.1).sp,
             ),
         headlineSmall =
             DefaultTypography.headlineSmall.expressive(
