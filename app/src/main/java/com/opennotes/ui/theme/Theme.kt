@@ -91,8 +91,6 @@ private val LightColorScheme =
         surfaceContainerHighest = Color(0xFFE0E0E0),
     )
 
-private val AppTypography = Apptypography
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OpenNotesTheme(
