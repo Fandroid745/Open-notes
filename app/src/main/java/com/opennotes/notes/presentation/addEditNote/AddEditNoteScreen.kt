@@ -69,7 +69,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -114,9 +116,12 @@ fun AddEditNoteScreen(
 
     var contentTextFieldValue by remember {
         mutableStateOf(
-            androidx.compose.ui.text.input
-                .TextFieldValue(text = contentState.text),
+            TextFieldValue(text = contentState.text),
         )
+    }
+
+    var titleTextFieldValue by remember {
+        mutableStateOf(TextFieldValue(text = titleState.text))
     }
 
     fun currentEditorSnapshot() =
@@ -127,6 +132,7 @@ fun AddEditNoteScreen(
 
     fun restoreEditorSnapshot(snapshot: EditorSnapshot) {
         contentTextFieldValue = snapshot.content
+        titleTextFieldValue = TextFieldValue(text = snapshot.title)
         if (viewModel.noteTitle.value.text != snapshot.title) {
             viewModel.onEvent(AddEditNoteEvent.EnteredTitle(snapshot.title))
         }
@@ -209,6 +215,16 @@ fun AddEditNoteScreen(
         LaunchedEffect(contentState.text) {
             if (contentState.text != contentTextFieldValue.text) {
                 contentTextFieldValue = contentTextFieldValue.copy(text = contentState.text)
+            }
+        }
+
+        LaunchedEffect(titleState.text) {
+            if (titleState.text != titleTextFieldValue.text) {
+                titleTextFieldValue =
+                    TextFieldValue(
+                        text = titleState.text,
+                        selection = TextRange(titleState.text.length),
+                    )
             }
         }
 
@@ -493,7 +509,7 @@ fun AddEditNoteScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     MarkdownField(
-                        titleText = titleState.text,
+                        titleTextFieldValue = titleTextFieldValue,
                         contentTextFieldValue = contentTextFieldValue,
                         contentColor = contentColor,
                         isPreviewMode = isPreviewMode,
@@ -501,30 +517,38 @@ fun AddEditNoteScreen(
                         interactionSource = interactionSource,
                         contentFocusRequester = contentFocusRequester,
                         titleFocusRequester = titleFocusRequester,
-                        onTitleChange = {
-                            undoHistory.recordBeforeChange(
-                                EditorUndoHistory.Field.TITLE,
-                                currentEditorSnapshot(),
-                            )
-                            viewModel.onEvent(AddEditNoteEvent.EnteredTitle(it))
+                        onTitleChange = { newValue ->
+                            if (newValue.text != titleTextFieldValue.text) {
+                                undoHistory.recordBeforeChange(
+                                    EditorUndoHistory.Field.TITLE,
+                                    currentEditorSnapshot(),
+                                )
+                                viewModel.onEvent(AddEditNoteEvent.EnteredTitle(newValue.text))
+                            }
+                            titleTextFieldValue = newValue
                         },
                         onTitleFocusChange = { viewModel.onEvent(AddEditNoteEvent.ChangeTitleFocus(it)) },
                         onContentChange = { newValue ->
-                            val adjusted =
-                                if (markdownEnabled) {
-                                    continueChecklistOnEnter(
-                                        previous = contentTextFieldValue,
-                                        current = newValue,
-                                    )
-                                } else {
-                                    newValue
-                                }
-                            undoHistory.recordBeforeChange(
-                                EditorUndoHistory.Field.CONTENT,
-                                currentEditorSnapshot(),
-                            )
-                            contentTextFieldValue = adjusted
-                            viewModel.onEvent(AddEditNoteEvent.EnteredContent(adjusted.text))
+                            if (newValue.text == contentTextFieldValue.text) {
+                                // Selection or cursor move only: keep it out of undo and saves.
+                                contentTextFieldValue = newValue
+                            } else {
+                                val adjusted =
+                                    if (markdownEnabled) {
+                                        continueChecklistOnEnter(
+                                            previous = contentTextFieldValue,
+                                            current = newValue,
+                                        )
+                                    } else {
+                                        newValue
+                                    }
+                                undoHistory.recordBeforeChange(
+                                    EditorUndoHistory.Field.CONTENT,
+                                    currentEditorSnapshot(),
+                                )
+                                contentTextFieldValue = adjusted
+                                viewModel.onEvent(AddEditNoteEvent.EnteredContent(adjusted.text))
+                            }
                         },
                         onContentTap = {
                             val value = contentTextFieldValue

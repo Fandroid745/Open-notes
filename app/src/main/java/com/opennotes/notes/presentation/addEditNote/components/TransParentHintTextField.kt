@@ -18,8 +18,6 @@
 
 package com.opennotes.notes.presentation.addEditNote.components
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
@@ -39,74 +37,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import kotlinx.coroutines.launch
-
-@Composable
-fun TransParentHintTextField(
-    text: String,
-    hint: String,
-    modifier: Modifier = Modifier,
-    onValueChange: (String) -> Unit,
-    textStyle: TextStyle = TextStyle(),
-    singleLine: Boolean = false,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    onSingleTap: (() -> Unit)? = null,
-    onFocusChange: (FocusState) -> Unit,
-    focusRequester: FocusRequester,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val currentOnSingleTap by rememberUpdatedState(onSingleTap)
-    val tapScope = rememberCoroutineScope()
-
-    BasicTextField(
-        value = text,
-        onValueChange = onValueChange,
-        singleLine = singleLine,
-        keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
-        visualTransformation = visualTransformation,
-        textStyle = textStyle,
-        cursorBrush = SolidColor(textStyle.color),
-        interactionSource = interactionSource,
-        modifier =
-            modifier
-                .focusRequester(focusRequester)
-                .onFocusChanged(onFocusChange)
-                .singleTapGesture(enabled = onSingleTap != null) {
-                    tapScope.launch {
-                        withFrameNanos { }
-                        currentOnSingleTap?.invoke()
-                    }
-                },
-        decorationBox = { innerTextField ->
-            Box(
-                modifier = Modifier,
-            ) {
-                if (text.isEmpty()) {
-                    Text(
-                        text = hint,
-                        style = textStyle,
-                        color = Color.DarkGray,
-                    )
-                }
-
-                innerTextField()
-            }
-        },
-    )
-}
 
 @Composable
 fun TransParentHintTextField(
@@ -150,12 +87,13 @@ fun TransParentHintTextField(
                     onSelect = { range ->
                         currentOnValueChange(currentValue.copy(selection = range))
                     },
-                ).singleTapGesture(enabled = onSingleTap != null) {
-                    tapScope.launch {
-                        withFrameNanos { }
-                        currentOnSingleTap?.invoke()
-                    }
-                },
+                    onSingleTap = {
+                        tapScope.launch {
+                            withFrameNanos { }
+                            currentOnSingleTap?.invoke()
+                        }
+                    },
+                ),
         decorationBox = { innerTextField ->
             Box(
                 modifier = Modifier,
@@ -173,52 +111,3 @@ fun TransParentHintTextField(
         },
     )
 }
-
-/**
- * Reports a completed short tap without consuming any events, so the text field keeps handling
- * cursor placement, long press selection and scrolling exactly as before.
- */
-private fun Modifier.singleTapGesture(
-    enabled: Boolean,
-    onTap: () -> Unit,
-): Modifier =
-    if (!enabled) {
-        this
-    } else {
-        pointerInput(Unit) {
-            var lastTapUpTime = 0L
-            var lastTapPosition = Offset.Zero
-
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                val downPosition = down.position
-                var up: PointerInputChange? = null
-                var canceled = false
-
-                while (up == null && !canceled) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull { it.id == down.id }
-                    when {
-                        change == null -> canceled = true
-                        change.changedToUpIgnoreConsumed() -> up = change
-                        !change.pressed -> canceled = true
-                        (change.position - downPosition).getDistance() > viewConfiguration.touchSlop -> canceled = true
-                        change.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis -> canceled = true
-                    }
-                }
-
-                val upChange = up
-                if (canceled || upChange == null) return@awaitEachGesture
-
-                // The second tap of a double tap drives word selection, don't act on it twice.
-                val isSecondTapOfDoubleTap =
-                    upChange.uptimeMillis - lastTapUpTime <= viewConfiguration.doubleTapTimeoutMillis &&
-                        (upChange.position - lastTapPosition).getDistance() <= viewConfiguration.touchSlop
-                if (isSecondTapOfDoubleTap) return@awaitEachGesture
-
-                lastTapUpTime = upChange.uptimeMillis
-                lastTapPosition = upChange.position
-                onTap()
-            }
-        }
-    }

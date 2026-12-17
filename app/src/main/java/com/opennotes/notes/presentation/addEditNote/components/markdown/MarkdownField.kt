@@ -47,7 +47,7 @@ import com.opennotes.notes.presentation.addEditNote.components.TransParentHintTe
 
 @Composable
 fun MarkdownField(
-    titleText: String,
+    titleTextFieldValue: TextFieldValue,
     contentTextFieldValue: TextFieldValue,
     contentColor: Color,
     isPreviewMode: Boolean,
@@ -55,7 +55,7 @@ fun MarkdownField(
     interactionSource: MutableInteractionSource,
     contentFocusRequester: FocusRequester,
     titleFocusRequester: FocusRequester,
-    onTitleChange: (String) -> Unit,
+    onTitleChange: (TextFieldValue) -> Unit,
     onTitleFocusChange: (FocusState) -> Unit,
     onContentChange: (TextFieldValue) -> Unit,
     onContentFocusChange: (FocusState) -> Unit,
@@ -71,7 +71,7 @@ fun MarkdownField(
         ) {
             MarkdownText(
                 radius = 8,
-                markdown = titleText.ifBlank { stringResource(R.string.no_title_msg) },
+                markdown = titleTextFieldValue.text.ifBlank { stringResource(R.string.no_title_msg) },
                 isPreview = false,
                 isReadOnly = true,
                 isEnabled = markdownEnabled,
@@ -111,7 +111,7 @@ fun MarkdownField(
             }
         Column(modifier = modifier) {
             TransParentHintTextField(
-                text = titleText,
+                textFieldValue = titleTextFieldValue,
                 hint = stringResource(R.string.enter_title_hint),
                 onValueChange = onTitleChange,
                 onFocusChange = onTitleFocusChange,
