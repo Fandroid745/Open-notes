@@ -63,7 +63,8 @@
     <string name="export_notes_title">Exporter des notes</string>
     <string name="export_notes_subtitle">Enregistrez vos notes dans une archive ZIP</string>
     <string name="import_notes_title">Importer des notes</string>
-    <string name="import_notes_subtitle">Charger vos notes depuis une sauvegarde JSON ou ZIP</string>
+    <string name="import_notes_subtitle">Charger vos notes depuis une sauvegarde JSON/ZIP ou un fichier texte/Markdown</string>
+    <string name="note_imported_msg">Note importée</string>
     <string name="about_title">À propos</string>
     <string name="github_content_desc">GitHub</string>
     <string name="privacy_title">Confidentialité et sécurité</string>

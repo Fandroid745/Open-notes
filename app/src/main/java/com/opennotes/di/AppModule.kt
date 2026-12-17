@@ -34,6 +34,7 @@ import com.opennotes.notes.domain.usecase.ExportUseCases
 import com.opennotes.notes.domain.usecase.GetNote
 import com.opennotes.notes.domain.usecase.GetNotes
 import com.opennotes.notes.domain.usecase.GetTrashNotes
+import com.opennotes.notes.domain.usecase.ImportTextNote
 import com.opennotes.notes.domain.usecase.ImportUseCases
 import com.opennotes.notes.domain.usecase.MoveNotesToTrash
 import com.opennotes.notes.domain.usecase.NoteUseCases
@@ -102,6 +103,7 @@ object AppModule {
             deleteNotesPermanently = DeleteNotesPermanently(repository),
             emptyTrash = EmptyTrash(repository),
             importNotes = ImportUseCases(repository, fileHandler, jsonHandler),
+            importTextNote = ImportTextNote(repository, fileHandler),
             exportNotes = ExportUseCases(repository, fileHandler, jsonHandler),
         )
 }

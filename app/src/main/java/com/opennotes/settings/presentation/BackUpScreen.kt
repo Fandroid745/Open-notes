@@ -157,7 +157,18 @@ fun BackupScreen(
                     title = stringResource(R.string.import_notes_title),
                     subtitle = stringResource(R.string.import_notes_subtitle),
                     icon = Icons.Default.CloudDownload,
-                    onClick = { filePickerLauncher.launch(arrayOf("application/json", "application/zip", "application/x-zip-compressed")) },
+                    onClick = {
+                        filePickerLauncher.launch(
+                            arrayOf(
+                                "application/json",
+                                "application/zip",
+                                "application/x-zip-compressed",
+                                "text/plain",
+                                "text/markdown",
+                                "text/x-markdown",
+                            ),
+                        )
+                    },
                     isLast = true,
                     trailing = {},
                 )

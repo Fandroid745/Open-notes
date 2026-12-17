@@ -32,5 +32,6 @@ data class NoteUseCases(
     val deleteNotesPermanently: DeleteNotesPermanently,
     val emptyTrash: EmptyTrash,
     val importNotes: ImportUseCases,
+    val importTextNote: ImportTextNote,
     val exportNotes: ExportUseCases,
 )
