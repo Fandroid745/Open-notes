@@ -232,6 +232,13 @@
     <string name="set_reminder_desc">Set reminder</string>
     <string name="change_color_desc">Change color</string>
     <string name="add_image_desc">Add image</string>
+    <string name="copy_image">Copy image</string>
+    <string name="share_image">Share image</string>
+    <string name="image_copied">Image copied</string>
+    <string name="image_copy_failed">Could not copy image</string>
+    <string name="image_share_failed">Could not share image</string>
+    <string name="image_missing">Image not found</string>
+    <string name="close_desc">Close</string>
     <string name="format_text_desc">Format text</string>
     <string name="more_options_desc">More options</string>
     <string name="note_image_desc">Note Image</string>
