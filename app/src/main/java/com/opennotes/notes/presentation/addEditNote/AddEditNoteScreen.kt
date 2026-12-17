@@ -52,7 +52,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -204,7 +203,6 @@ fun AddEditNoteScreen(
 
     var showColorPicker by remember { mutableStateOf(false) }
     var showCustomColorDialog by remember { mutableStateOf(false) }
-    var showFormatToolbar by remember { mutableStateOf(false) }
     val isEditingMode = !isPreviewMode
 
     Box(modifier = modifier) {
@@ -254,6 +252,7 @@ fun AddEditNoteScreen(
         }
 
         Scaffold(
+            modifier = Modifier.imePadding(),
             snackbarHost = { SnackbarHost(snackbarHostState) },
             containerColor = backgroundColor,
             topBar = {
@@ -273,7 +272,6 @@ fun AddEditNoteScreen(
                             onClick = {
                                 isPreviewMode = !isPreviewMode
                                 if (isPreviewMode) {
-                                    showFormatToolbar = false
                                     showColorPicker = false
                                     showCustomColorDialog = false
                                 }
@@ -317,7 +315,7 @@ fun AddEditNoteScreen(
                 Column(
                     modifier = Modifier.background(Color.Transparent),
                 ) {
-                    if (showFormatToolbar && isEditingMode && markdownEnabled) {
+                    if (isEditingMode && markdownEnabled) {
                         FormatToolbar(
                             contentColor = contentColor,
                             onFormatClick = { format ->
@@ -369,23 +367,6 @@ fun AddEditNoteScreen(
                                     tint = contentColor,
                                     modifier = Modifier.size(28.dp),
                                 )
-                            }
-                            if (markdownEnabled) {
-                                FilledIconButton(
-                                    onClick = { showFormatToolbar = !showFormatToolbar },
-                                    colors =
-                                        IconButtonDefaults.filledIconButtonColors(
-                                            containerColor = if (showFormatToolbar) contentColor.copy(alpha = 0.3f) else contentColor.copy(alpha = 0.15f),
-                                            contentColor = contentColor,
-                                        ),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.TextFields,
-                                        contentDescription = stringResource(R.string.format_text_desc),
-                                        tint = contentColor,
-                                        modifier = Modifier.size(28.dp),
-                                    )
-                                }
                             }
                         }
                         FilledIconButton(
@@ -507,8 +488,7 @@ fun AddEditNoteScreen(
                             .consumeWindowInsets(paddingValues)
                             .windowInsetsPadding(
                                 WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-                            ).imePadding()
-                            .padding(16.dp),
+                            ).padding(16.dp),
                 ) {
                     Spacer(modifier = Modifier.height(16.dp))
 
