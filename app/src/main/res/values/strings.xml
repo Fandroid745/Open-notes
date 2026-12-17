@@ -86,6 +86,11 @@
     <string name="trash_operation_failed">Couldn\'t complete operation</string>
 
     <!-- Note Editor -->
+    <string name="note_saved_msg">Note saved</string>
+    <string name="redo_label">Redo</string>
+    <string name="unsaved_changes_title">Save changes?</string>
+    <string name="unsaved_changes_message">This note has changes that haven\'t been saved yet.</string>
+    <string name="discard_changes">Discard</string>
     <string name="note_info">Note info</string>
     <string name="share_note">Share note</string>
     <string name="enter_title_hint">Enter title ....</string>

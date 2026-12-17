@@ -40,6 +40,8 @@ import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
@@ -54,6 +56,7 @@ import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,6 +82,7 @@ import com.opennotes.notes.presentation.addEditNote.components.markdown.Markdown
 import com.opennotes.notes.presentation.addEditNote.components.markdown.continueChecklistOnEnter
 import com.opennotes.notes.presentation.addEditNote.components.markdown.findChecklistMarkerAt
 import com.opennotes.notes.presentation.addEditNote.components.markdown.toggleChecklistMarker
+import com.opennotes.notes.presentation.util.NOTE_SAVED_RESULT
 import com.opennotes.notes.presentation.util.formatToDateTime
 import com.opennotes.settings.presentation.CustomColorDialog
 import com.opennotes.ui.theme.NoteColorPalette
@@ -106,6 +110,8 @@ fun AddEditNoteScreen(
     var showMenu by remember { mutableStateOf(false) }
     var showInfoDialog by remember { mutableStateOf(false) }
     var showReminderDialog by remember { mutableStateOf(false) }
+    var showExitDialog by rememberSaveable { mutableStateOf(false) }
+    val undoHistory = remember { EditorUndoHistory() }
 
     var contentTextFieldValue by remember {
         mutableStateOf(
@@ -114,11 +120,53 @@ fun AddEditNoteScreen(
         )
     }
 
+    fun currentEditorSnapshot() =
+        EditorSnapshot(
+            title = viewModel.noteTitle.value.text,
+            content = contentTextFieldValue,
+        )
+
+    fun restoreEditorSnapshot(snapshot: EditorSnapshot) {
+        contentTextFieldValue = snapshot.content
+        if (viewModel.noteTitle.value.text != snapshot.title) {
+            viewModel.onEvent(AddEditNoteEvent.EnteredTitle(snapshot.title))
+        }
+        if (viewModel.noteContent.value.text != snapshot.content.text) {
+            viewModel.onEvent(AddEditNoteEvent.EnteredContent(snapshot.content.text))
+        }
+    }
+
+    fun onUndo() {
+        undoHistory.undo(currentEditorSnapshot())?.let(::restoreEditorSnapshot)
+    }
+
+    fun onRedo() {
+        undoHistory.redo(currentEditorSnapshot())?.let(::restoreEditorSnapshot)
+    }
+
+    fun requestExit() {
+        val title = viewModel.noteTitle.value.text
+        val content = viewModel.noteContent.value.text
+        val hasSomethingToSave = title.isNotBlank() || content.isNotBlank()
+        if (viewModel.hasUnsavedChanges.value && hasSomethingToSave) {
+            // Hold off auto-save so the note isn't written while the user is deciding.
+            viewModel.onEvent(AddEditNoteEvent.PauseAutoSave)
+            showExitDialog = true
+        } else {
+            viewModel.onEvent(AddEditNoteEvent.SaveNote)
+        }
+    }
+
     val photoPickerLauncher =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.PickVisualMedia(),
             onResult = { uri ->
                 uri?.let {
+                    undoHistory.recordBeforeChange(
+                        EditorUndoHistory.Field.CONTENT,
+                        currentEditorSnapshot(),
+                        forceNewStep = true,
+                    )
                     viewModel.onEvent(AddEditNoteEvent.InsertImage(it.toString()))
                 }
             },
@@ -186,6 +234,11 @@ fun AddEditNoteScreen(
 
                     is AddEditNoteViewModel.UiEvent.SavedNote -> {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        if (event.saved) {
+                            navController.previousBackStackEntry
+                                ?.savedStateHandle
+                                ?.set(NOTE_SAVED_RESULT, true)
+                        }
                         navController.navigateUp()
                     }
 
@@ -197,7 +250,7 @@ fun AddEditNoteScreen(
         }
 
         BackHandler {
-            viewModel.onEvent(AddEditNoteEvent.SaveNote)
+            requestExit()
         }
 
         Scaffold(
@@ -207,7 +260,7 @@ fun AddEditNoteScreen(
                 TopAppBar(
                     title = { Text("") },
                     navigationIcon = {
-                        IconButton(onClick = { viewModel.onEvent(AddEditNoteEvent.SaveNote) }) {
+                        IconButton(onClick = { requestExit() }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(R.string.go_back_desc),
@@ -268,6 +321,11 @@ fun AddEditNoteScreen(
                         FormatToolbar(
                             contentColor = contentColor,
                             onFormatClick = { format ->
+                                undoHistory.recordBeforeChange(
+                                    EditorUndoHistory.Field.CONTENT,
+                                    currentEditorSnapshot(),
+                                    forceNewStep = true,
+                                )
                                 contentTextFieldValue = MarkdownFormatter.injectMarkdown(format, contentTextFieldValue)
                                 viewModel.onEvent(AddEditNoteEvent.EnteredContent(contentTextFieldValue.text))
                             },
@@ -329,6 +387,40 @@ fun AddEditNoteScreen(
                                     )
                                 }
                             }
+                        }
+                        FilledIconButton(
+                            onClick = { onUndo() },
+                            enabled = undoHistory.canUndo,
+                            colors =
+                                IconButtonDefaults.filledIconButtonColors(
+                                    containerColor = contentColor.copy(alpha = 0.15f),
+                                    contentColor = contentColor,
+                                    disabledContainerColor = contentColor.copy(alpha = 0.08f),
+                                    disabledContentColor = contentColor.copy(alpha = 0.38f),
+                                ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Undo,
+                                contentDescription = stringResource(R.string.undo_label),
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                        FilledIconButton(
+                            onClick = { onRedo() },
+                            enabled = undoHistory.canRedo,
+                            colors =
+                                IconButtonDefaults.filledIconButtonColors(
+                                    containerColor = contentColor.copy(alpha = 0.15f),
+                                    contentColor = contentColor,
+                                    disabledContainerColor = contentColor.copy(alpha = 0.08f),
+                                    disabledContentColor = contentColor.copy(alpha = 0.38f),
+                                ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Redo,
+                                contentDescription = stringResource(R.string.redo_label),
+                                modifier = Modifier.size(28.dp),
+                            )
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         Box {
@@ -429,7 +521,13 @@ fun AddEditNoteScreen(
                         interactionSource = interactionSource,
                         contentFocusRequester = contentFocusRequester,
                         titleFocusRequester = titleFocusRequester,
-                        onTitleChange = { viewModel.onEvent(AddEditNoteEvent.EnteredTitle(it)) },
+                        onTitleChange = {
+                            undoHistory.recordBeforeChange(
+                                EditorUndoHistory.Field.TITLE,
+                                currentEditorSnapshot(),
+                            )
+                            viewModel.onEvent(AddEditNoteEvent.EnteredTitle(it))
+                        },
                         onTitleFocusChange = { viewModel.onEvent(AddEditNoteEvent.ChangeTitleFocus(it)) },
                         onContentChange = { newValue ->
                             val adjusted =
@@ -441,6 +539,10 @@ fun AddEditNoteScreen(
                                 } else {
                                     newValue
                                 }
+                            undoHistory.recordBeforeChange(
+                                EditorUndoHistory.Field.CONTENT,
+                                currentEditorSnapshot(),
+                            )
                             contentTextFieldValue = adjusted
                             viewModel.onEvent(AddEditNoteEvent.EnteredContent(adjusted.text))
                         },
@@ -449,6 +551,11 @@ fun AddEditNoteScreen(
                             val marker = findChecklistMarkerAt(value.text, value.selection)
                             if (marker != null) {
                                 val updated = toggleChecklistMarker(value, marker)
+                                undoHistory.recordBeforeChange(
+                                    EditorUndoHistory.Field.CONTENT,
+                                    currentEditorSnapshot(),
+                                    forceNewStep = true,
+                                )
                                 contentTextFieldValue = updated
                                 viewModel.onEvent(AddEditNoteEvent.EnteredContent(updated.text))
                             }
@@ -637,6 +744,40 @@ fun AddEditNoteScreen(
                     showColorPicker = false
                 },
                 onDismiss = { showCustomColorDialog = false },
+            )
+        }
+
+        if (showExitDialog) {
+            AlertDialog(
+                onDismissRequest = {
+                    showExitDialog = false
+                    viewModel.onEvent(AddEditNoteEvent.ResumeAutoSave)
+                },
+                title = { Text(text = stringResource(R.string.unsaved_changes_title)) },
+                text = { Text(text = stringResource(R.string.unsaved_changes_message)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showExitDialog = false
+                            viewModel.onEvent(AddEditNoteEvent.SaveNote)
+                        },
+                    ) {
+                        Text(stringResource(R.string.save), color = MaterialTheme.colorScheme.primary)
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            showExitDialog = false
+                            viewModel.onEvent(AddEditNoteEvent.DiscardAndExit)
+                        },
+                    ) {
+                        Text(stringResource(R.string.discard_changes))
+                    }
+                },
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                textContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
             )
         }
     }
