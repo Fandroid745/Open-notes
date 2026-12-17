@@ -81,6 +81,7 @@ class ImportUseCases(
                             updatedAt = updatedAt,
                             color = color,
                             id = null,
+                            deletedAt = null,
                         )
                     } else {
                         null // Skip empty notes

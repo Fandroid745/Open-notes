@@ -34,6 +34,7 @@ data class NoteEntity(
     val repeatInterval: Long? = null,
     val repeatUnit: String? = null,
     @PrimaryKey val id: Int? = null,
+    val deletedAt: Long? = null,
 ) {
     fun toNote(): Note =
         Note(
@@ -47,6 +48,7 @@ data class NoteEntity(
             repeatInterval = repeatInterval,
             repeatUnit = repeatUnit,
             id = id,
+            deletedAt = deletedAt,
         )
 }
 
@@ -62,4 +64,5 @@ fun Note.toNoteEntity(): NoteEntity =
         repeatInterval = repeatInterval,
         repeatUnit = repeatUnit,
         id = id,
+        deletedAt = deletedAt,
     )

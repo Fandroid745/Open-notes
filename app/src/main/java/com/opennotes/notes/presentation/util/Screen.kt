@@ -36,4 +36,6 @@ sealed class Screen(
     object PrivacySettingsScreen : Screen("privacy_screen")
 
     object BackupScreen : Screen("backup_screen")
+
+    object TrashScreen : Screen("trash_screen")
 }

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
@@ -213,6 +214,17 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_backup_restore_subtitle),
                     icon = Icons.Default.Cloud,
                     onClick = { navController.navigate(Screen.BackupScreen.route) },
+                    isFirst = true,
+                    isLast = true,
+                )
+            }
+
+            item {
+                SettingItem(
+                    title = stringResource(R.string.settings_trash_title),
+                    subtitle = stringResource(R.string.settings_trash_subtitle),
+                    icon = Icons.Default.Delete,
+                    onClick = { navController.navigate(Screen.TrashScreen.route) },
                     isFirst = true,
                     isLast = true,
                 )

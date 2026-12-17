@@ -58,6 +58,7 @@ import androidx.navigation.navDeepLink
 import com.opennotes.R
 import com.opennotes.notes.presentation.addEditNote.AddEditNoteScreen
 import com.opennotes.notes.presentation.notes.NotesScreen
+import com.opennotes.notes.presentation.trash.TrashScreen
 import com.opennotes.notes.presentation.util.Screen
 import com.opennotes.settings.domain.model.ThemeMode
 import com.opennotes.settings.presentation.AboutScreen
@@ -234,6 +235,9 @@ class MainActivity : AppCompatActivity() {
                                     navController = navController,
                                     viewModel = settingsViewModel,
                                 )
+                            }
+                            composable(route = Screen.TrashScreen.route) {
+                                TrashScreen(navController = navController)
                             }
                             composable(route = Screen.AppearanceSettingsScreen.route) {
                                 AppearanceSettingsScreen(
