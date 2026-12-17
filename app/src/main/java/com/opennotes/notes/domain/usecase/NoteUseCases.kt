@@ -19,11 +19,18 @@
 package com.opennotes.notes.domain.usecase
 
 data class NoteUseCases(
-    val deleteNote: DeleteNote,
     val addNote: AddNote,
+    val updateNote: UpdateNote,
     val getNote: GetNote,
     val getNotes: GetNotes,
+    val getTrashNotes: GetTrashNotes,
     val searchNotes: SearchNotesUseCase,
+    val setPinned: SetPinned,
+    val updateReminder: UpdateReminder,
+    val moveNotesToTrash: MoveNotesToTrash,
+    val restoreNotes: RestoreNotes,
+    val deleteNotesPermanently: DeleteNotesPermanently,
+    val emptyTrash: EmptyTrash,
     val importNotes: ImportUseCases,
     val exportNotes: ExportUseCases,
 )

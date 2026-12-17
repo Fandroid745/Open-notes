@@ -42,6 +42,7 @@ import com.opennotes.notes.domain.usecase.NoteUseCases
 import com.opennotes.notes.domain.util.ReminderUtils
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 
 @HiltWorker
@@ -55,33 +56,77 @@ class ReminderWorker
         companion object {
             private const val TAG = "ReminderWorker"
             private const val CHANNEL_ID = "note_reminders_channel_v3"
+            private const val KEY_NOTE_ID = "NOTE_ID"
+            private const val KEY_REMINDER_TIME = "REMINDER_TIME"
+
+            fun reminderWorkName(noteId: Int): String = "reminder_work_$noteId"
         }
 
         override suspend fun doWork(): Result {
-            val noteId = inputData.getInt("NOTE_ID", -1)
+            val noteId = inputData.getInt(KEY_NOTE_ID, -1)
             if (noteId == -1) return Result.failure()
 
             return try {
-                val note = noteUseCases.getNote(noteId) ?: return Result.failure()
+                val note = noteUseCases.getNote(noteId) ?: return Result.success()
+                val currentReminderTime = note.reminderTime ?: return Result.success()
+                val expectedReminderTime = inputData.getLong(KEY_REMINDER_TIME, -1L)
+                if (expectedReminderTime != -1L && currentReminderTime != expectedReminderTime) {
+                    return Result.success()
+                }
 
-                showNotification(noteId, note.title.ifBlank { applicationContext.getString(R.string.reminder_notification_title) }, note.content.ifBlank { applicationContext.getString(R.string.reminder_notification_content) })
+                var nextTime: Long? = null
+                val updatedRows =
+                    if (note.repeatInterval != null && note.repeatInterval > 0 && note.repeatUnit != null) {
+                        val next =
+                            ReminderUtils.calculateNextTriggerTime(
+                                currentReminderTime,
+                                note.repeatInterval,
+                                note.repeatUnit,
+                            )
+                        nextTime = next
+                        noteUseCases.updateReminder(
+                            id = noteId,
+                            expectedReminderTime = currentReminderTime,
+                            reminderTime = next,
+                            repeatInterval = note.repeatInterval,
+                            repeatUnit = note.repeatUnit,
+                        )
+                    } else {
+                        noteUseCases.updateReminder(
+                            id = noteId,
+                            expectedReminderTime = currentReminderTime,
+                            reminderTime = null,
+                            repeatInterval = null,
+                            repeatUnit = null,
+                        )
+                    }
 
-                // Handle Rescheduling if repetition is set
-                if (note.repeatInterval != null && note.repeatInterval > 0 && note.repeatUnit != null) {
-                    val nextTime = ReminderUtils.calculateNextTriggerTime(note.reminderTime ?: System.currentTimeMillis(), note.repeatInterval, note.repeatUnit)
+                if (updatedRows == 0) return Result.success()
 
-                    // Update note in DB with next trigger time
-                    val updatedNote = note.copy(reminderTime = nextTime)
-                    noteUseCases.addNote(updatedNote)
+                showNotification(
+                    noteId = noteId,
+                    title = note.title.ifBlank { applicationContext.getString(R.string.reminder_notification_title) },
+                    content = note.content.ifBlank { applicationContext.getString(R.string.reminder_notification_content) },
+                )
 
-                    // Schedule next work
-                    scheduleNextReminder(nextTime, noteId, updatedNote.title, updatedNote.content)
-                } else {
-                    // If no repeat, clear the reminderTime in DB
-                    noteUseCases.addNote(note.copy(reminderTime = null))
+                if (noteUseCases.getNote(noteId) == null) {
+                    cancelNotification(noteId)
+                    return Result.success()
+                }
+
+                if (nextTime != null) {
+                    scheduleNextReminder(
+                        triggerTime = nextTime,
+                        noteId = noteId,
+                        title = note.title,
+                        content = note.content,
+                    )
                 }
 
                 Result.success()
+            } catch (e: CancellationException) {
+                cancelNotification(noteId)
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error in ReminderWorker", e)
                 Result.retry()
@@ -100,7 +145,8 @@ class ReminderWorker
             val data =
                 Data
                     .Builder()
-                    .putInt("NOTE_ID", noteId)
+                    .putInt(KEY_NOTE_ID, noteId)
+                    .putLong(KEY_REMINDER_TIME, triggerTime)
                     .putString("NOTE_TITLE", title)
                     .putString("NOTE_CONTENT", content)
                     .build()
@@ -112,10 +158,15 @@ class ReminderWorker
                     .build()
 
             WorkManager.getInstance(applicationContext).enqueueUniqueWork(
-                "reminder_work_$noteId",
+                reminderWorkName(noteId),
                 ExistingWorkPolicy.REPLACE,
                 workRequest,
             )
+        }
+
+        private fun cancelNotification(noteId: Int) {
+            val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.cancel(noteId)
         }
 
         private fun showNotification(

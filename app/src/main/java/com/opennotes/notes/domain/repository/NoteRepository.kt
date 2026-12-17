@@ -24,11 +24,37 @@ import kotlinx.coroutines.flow.Flow
 interface NoteRepository {
     fun getAllNotes(): Flow<List<Note>>
 
+    fun getTrashedNotes(): Flow<List<Note>>
+
     suspend fun getNoteById(id: Int): Note?
 
     suspend fun insertNote(note: Note): Int
 
-    suspend fun deleteNote(note: Note)
+    suspend fun updateNote(note: Note): Boolean
+
+    suspend fun setPinned(
+        ids: List<Int>,
+        isPinned: Boolean,
+    ): Int
+
+    suspend fun updateReminder(
+        id: Int,
+        expectedReminderTime: Long,
+        reminderTime: Long?,
+        repeatInterval: Long?,
+        repeatUnit: String?,
+    ): Int
+
+    suspend fun moveNotesToTrash(
+        ids: List<Int>,
+        deletedAt: Long,
+    ): Int
+
+    suspend fun restoreNotes(ids: List<Int>): Int
+
+    suspend fun deleteNotesPermanently(ids: List<Int>): Int
+
+    suspend fun emptyTrash(): Int
 
     fun searchNotes(query: String): Flow<List<Note>>
 

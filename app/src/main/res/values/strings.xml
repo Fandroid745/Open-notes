@@ -24,6 +24,7 @@
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
+    <string name="move_to_trash">Move to trash</string>
     <string name="remove">Remove</string>
     <string name="change">Change</string>
     <string name="save">Save</string>
@@ -58,12 +59,29 @@
     <string name="pinned_header">PINNED</string>
     <string name="others_header">OTHERS</string>
     <string name="undo_label">Undo</string>
-    <string name="note_deleted_msg">Note deleted</string>
-    <string name="notes_deleted_msg">%1$d notes deleted</string>
-    <string name="delete_note_title">Delete note</string>
-    <string name="delete_notes_title">Delete %1$d notes</string>
-    <string name="delete_note_confirm">Are you sure you want to delete this note?</string>
-    <string name="delete_notes_confirm">Are you sure you want to delete these notes?</string>
+    <string name="note_deleted_msg">Note moved to trash</string>
+    <string name="notes_deleted_msg">%1$d notes moved to trash</string>
+    <string name="delete_note_title">Move note to trash?</string>
+    <string name="delete_notes_title">Move %1$d notes to trash?</string>
+    <string name="delete_note_confirm">This note can be restored later from Trash.</string>
+    <string name="delete_notes_confirm">These notes can be restored later from Trash.</string>
+
+    <!-- Trash -->
+    <string name="trash_title">Trash</string>
+    <string name="trash_empty_title">Trash is empty</string>
+    <string name="trash_empty_subtitle">Deleted notes will appear here</string>
+    <string name="deleted_on">Deleted %1$s</string>
+    <string name="restore">Restore</string>
+    <string name="delete_forever">Delete forever</string>
+    <string name="delete_forever_title">Delete forever?</string>
+    <string name="delete_forever_confirm">This note will be permanently deleted. This cannot be undone.</string>
+    <string name="empty_trash">Empty trash</string>
+    <string name="empty_trash_title">Empty trash?</string>
+    <string name="empty_trash_confirm">All notes in Trash will be permanently deleted. This cannot be undone.</string>
+    <string name="note_restored_msg">Note restored</string>
+    <string name="note_deleted_forever_msg">Note permanently deleted</string>
+    <string name="trash_emptied_msg">Trash emptied</string>
+    <string name="trash_operation_failed">Couldn\'t complete operation</string>
 
     <!-- Note Editor -->
     <string name="note_info">Note info</string>
@@ -113,6 +131,8 @@
     <string name="settings_title">Settings</string>
     <string name="settings_backup_restore_title">Backup and Restore</string>
     <string name="settings_backup_restore_subtitle">Export and import your notes</string>
+    <string name="settings_trash_title">Trash</string>
+    <string name="settings_trash_subtitle">Restore or permanently delete notes</string>
     <string name="settings_appearance_title">Appearance</string>
     <string name="settings_appearance_subtitle">Theme, Color scheme, Black Theme</string>
     <string name="settings_behavior_title">Behavior</string>

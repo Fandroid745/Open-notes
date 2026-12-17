@@ -185,6 +185,10 @@ fun AddEditNoteScreen(
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         navController.navigateUp()
                     }
+
+                    is AddEditNoteViewModel.UiEvent.NoteUnavailable -> {
+                        navController.navigateUp()
+                    }
                 }
             }
         }

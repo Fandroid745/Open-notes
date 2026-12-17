@@ -103,6 +103,7 @@ fun NotesScreen(
                 TextButton(
                     onClick = {
                         notesPendingDeleteState.value = null
+                        val noteIds = notesToDelete.mapNotNull { it.id }
                         viewModel.onEvent(NotesEvent.DeleteSelectedNotes)
                         scope.launch {
                             val result =
@@ -112,14 +113,12 @@ fun NotesScreen(
                                     duration = SnackbarDuration.Short,
                                 )
                             if (result == SnackbarResult.ActionPerformed) {
-                                // Note: Undo currently only restores one note.
-                                // Implementing multi-restore would require a new event.
-                                viewModel.onEvent(NotesEvent.RestoreNote)
+                                viewModel.onEvent(NotesEvent.RestoreNotes(noteIds))
                             }
                         }
                     },
                 ) {
-                    Text(stringResource(R.string.delete))
+                    Text(stringResource(R.string.move_to_trash))
                 }
             },
             dismissButton = {
