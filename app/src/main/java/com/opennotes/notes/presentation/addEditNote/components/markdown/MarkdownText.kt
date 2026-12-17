@@ -19,6 +19,7 @@
 package com.opennotes.notes.presentation.addEditNote.components.markdown
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +40,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -578,15 +582,38 @@ fun RenderMarkdownElement(
         is ImageInsertion -> {
             val context = LocalContext.current
             val imageFile = File(context.filesDir, element.photoUri)
-            AsyncImage(
-                model = imageFile,
-                contentDescription = "Note Image",
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .clip(RoundedCornerShape(8.dp)),
-            )
+            var showImageDialog by remember(element.photoUri) { mutableStateOf(false) }
+            if (!imageFile.exists()) {
+                Text(
+                    text = stringResource(R.string.image_missing),
+                    fontSize = fontSize,
+                    color = Color.Gray,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+            } else {
+                AsyncImage(
+                    model = imageFile,
+                    contentDescription = stringResource(R.string.note_image_desc),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .then(
+                                if (!isPreview) {
+                                    Modifier.clickable { showImageDialog = true }
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                )
+                if (showImageDialog) {
+                    ImageViewerDialog(
+                        imageFile = imageFile,
+                        onDismiss = { showImageDialog = false },
+                    )
+                }
+            }
         }
 
         else -> {
