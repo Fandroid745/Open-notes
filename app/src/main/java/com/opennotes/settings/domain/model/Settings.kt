@@ -20,6 +20,7 @@
 package com.opennotes.settings.domain.model
 
 import com.opennotes.notes.domain.model.AppIcon
+import com.opennotes.notes.domain.model.AppName
 
 enum class ThemeMode {
     SYSTEM,
@@ -35,6 +36,7 @@ enum class NotesLayout {
 data class Settings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appIcon: AppIcon = AppIcon.DEFAULT,
+    val appName: AppName = AppName.DEFAULT,
     val blackTheme: Boolean = false,
     val biometricLock: Boolean = false,
     val secureScreen: Boolean = false,

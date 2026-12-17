@@ -20,6 +20,8 @@
 
     <!-- General / App Identity -->
     <string name="app_name">Open Notes</string>
+    <string name="app_name_notes">Notes</string>
+    <string name="app_name_notepad">Notepad</string>
     <string name="new_note">New Note</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
@@ -128,6 +130,9 @@
     <string name="app_icon_change_message">Changing the app icon requires the app to restart. Your home screen may momentarily refresh. Do you wish to proceed?</string>
     <string name="app_icon_restart">Restart</string>
     <string name="app_icon_cancel">Cancel</string>
+    <string name="app_name_change_title">Change App Name?</string>
+    <string name="app_name_change_message">Changing the app name requires the app to restart. Your home screen may momentarily refresh. Do you wish to proceed?</string>
+    <string name="app_name_apply">Change</string>
     <string name="settings_title">Settings</string>
     <string name="settings_backup_restore_title">Backup and Restore</string>
     <string name="settings_backup_restore_subtitle">Export and import your notes</string>
@@ -165,6 +170,7 @@
     <string name="color_label">Color</string>
     <string name="theme_title">Theme</string>
     <string name="app_icon_color_title">App Icon Color</string>
+    <string name="app_name_title">App Name</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

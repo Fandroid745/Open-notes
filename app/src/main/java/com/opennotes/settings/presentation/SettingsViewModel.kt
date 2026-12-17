@@ -25,6 +25,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.opennotes.R
 import com.opennotes.notes.domain.model.AppIcon
+import com.opennotes.notes.domain.model.AppName
 import com.opennotes.notes.domain.usecase.NoteUseCases
 import com.opennotes.notes.domain.util.ExportResult
 import com.opennotes.notes.domain.util.ImportResult
@@ -76,6 +77,12 @@ class SettingsViewModel
         fun setAppIcon(icon: AppIcon) {
             viewModelScope.launch {
                 dataStoreRepository.saveSettings(settings.value.copy(appIcon = icon))
+            }
+        }
+
+        fun setAppName(name: AppName) {
+            viewModelScope.launch {
+                dataStoreRepository.saveSettings(settings.value.copy(appName = name))
             }
         }
 
