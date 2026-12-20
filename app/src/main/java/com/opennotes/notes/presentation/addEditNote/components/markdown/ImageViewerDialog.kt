@@ -180,11 +180,12 @@ fun ImageViewerDialog(
                                 )
                             context.startActivity(chooser)
                         } catch (_: Exception) {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.image_share_failed),
-                                Toast.LENGTH_SHORT,
-                            ).show()
+                            Toast
+                                .makeText(
+                                    context,
+                                    context.getString(R.string.image_share_failed),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         }
                     },
                 ) {
