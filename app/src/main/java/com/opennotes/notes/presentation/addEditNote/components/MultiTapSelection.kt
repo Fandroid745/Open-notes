@@ -51,88 +51,88 @@ internal fun Modifier.multiTapSelection(
 ): Modifier =
     pointerInput(Unit) {
         coroutineScope {
-        val scope = this
-        var tapCount = 0
-        var lastTapUpTime = 0L
-        var lastTapPosition = Offset.Zero
-        var singleTapJob: Job? = null
+            val scope = this
+            var tapCount = 0
+            var lastTapUpTime = 0L
+            var lastTapPosition = Offset.Zero
+            var singleTapJob: Job? = null
 
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false)
-            if (down.type == PointerType.Mouse) return@awaitEachGesture
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                if (down.type == PointerType.Mouse) return@awaitEachGesture
 
-            val downPosition = down.position
-            var up: PointerInputChange? = null
-            var canceled = false
+                val downPosition = down.position
+                var up: PointerInputChange? = null
+                var canceled = false
 
-            while (up == null && !canceled) {
-                val event = awaitPointerEvent()
-                val change = event.changes.firstOrNull { it.id == down.id }
-                when {
-                    change == null -> canceled = true
-                    change.changedToUpIgnoreConsumed() -> up = change
-                    !change.pressed -> canceled = true
-                    (change.position - downPosition).getDistance() > viewConfiguration.touchSlop ->
-                        canceled = true
-                    change.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis ->
-                        canceled = true
-                }
-            }
-
-            val upChange = up
-            if (canceled || upChange == null) {
-                tapCount = 0
-                singleTapJob?.cancel()
-                singleTapJob = null
-                return@awaitEachGesture
-            }
-
-            val isSameTapSeries =
-                tapCount > 0 &&
-                    upChange.uptimeMillis - lastTapUpTime <= viewConfiguration.doubleTapTimeoutMillis &&
-                    (upChange.position - lastTapPosition).getDistance() <= viewConfiguration.touchSlop
-            tapCount = if (isSameTapSeries) tapCount + 1 else 1
-            lastTapUpTime = upChange.uptimeMillis
-            lastTapPosition = upChange.position
-
-            val layout = textLayout()
-            val onText =
-                layout != null &&
-                    layout.layoutInput.text.isNotEmpty() &&
-                    layout.isPositionOnText(upChange.position, viewConfiguration.touchSlop)
-
-            when {
-                tapCount == 2 -> {
-                    singleTapJob?.cancel()
-                    singleTapJob = null
-                    if (onText && layout != null) {
-                        val offset = layout.getOffsetForPosition(upChange.position)
-                        onSelect(layout.getWordBoundary(offset))
+                while (up == null && !canceled) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id }
+                    when {
+                        change == null -> canceled = true
+                        change.changedToUpIgnoreConsumed() -> up = change
+                        !change.pressed -> canceled = true
+                        (change.position - downPosition).getDistance() > viewConfiguration.touchSlop ->
+                            canceled = true
+                        change.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis ->
+                            canceled = true
                     }
                 }
-                tapCount >= 3 -> {
-                    singleTapJob?.cancel()
-                    singleTapJob = null
-                    if (onText && layout != null) {
-                        val offset = layout.getOffsetForPosition(upChange.position)
-                        onSelect(paragraphSelectionAt(layout.layoutInput.text.text, offset))
-                    }
+
+                val upChange = up
+                if (canceled || upChange == null) {
                     tapCount = 0
-                }
-                tapCount == 1 && onSingleTap != null -> {
                     singleTapJob?.cancel()
-                    val timeout = viewConfiguration.doubleTapTimeoutMillis
-                    singleTapJob =
-                        scope.launch {
-                            delay(timeout)
-                            if (tapCount == 1) {
-                                tapCount = 0
-                                onSingleTap()
-                            }
+                    singleTapJob = null
+                    return@awaitEachGesture
+                }
+
+                val isSameTapSeries =
+                    tapCount > 0 &&
+                        upChange.uptimeMillis - lastTapUpTime <= viewConfiguration.doubleTapTimeoutMillis &&
+                        (upChange.position - lastTapPosition).getDistance() <= viewConfiguration.touchSlop
+                tapCount = if (isSameTapSeries) tapCount + 1 else 1
+                lastTapUpTime = upChange.uptimeMillis
+                lastTapPosition = upChange.position
+
+                val layout = textLayout()
+                val onText =
+                    layout != null &&
+                        layout.layoutInput.text.isNotEmpty() &&
+                        layout.isPositionOnText(upChange.position, viewConfiguration.touchSlop)
+
+                when {
+                    tapCount == 2 -> {
+                        singleTapJob?.cancel()
+                        singleTapJob = null
+                        if (onText && layout != null) {
+                            val offset = layout.getOffsetForPosition(upChange.position)
+                            onSelect(layout.getWordBoundary(offset))
                         }
+                    }
+                    tapCount >= 3 -> {
+                        singleTapJob?.cancel()
+                        singleTapJob = null
+                        if (onText && layout != null) {
+                            val offset = layout.getOffsetForPosition(upChange.position)
+                            onSelect(paragraphSelectionAt(layout.layoutInput.text.text, offset))
+                        }
+                        tapCount = 0
+                    }
+                    tapCount == 1 && onSingleTap != null -> {
+                        singleTapJob?.cancel()
+                        val timeout = viewConfiguration.doubleTapTimeoutMillis
+                        singleTapJob =
+                            scope.launch {
+                                delay(timeout)
+                                if (tapCount == 1) {
+                                    tapCount = 0
+                                    onSingleTap()
+                                }
+                            }
+                    }
                 }
             }
-        }
         }
     }
 
