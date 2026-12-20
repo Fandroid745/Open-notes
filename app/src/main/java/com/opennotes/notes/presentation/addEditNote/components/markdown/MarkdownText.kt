@@ -177,19 +177,29 @@ fun MarkdownText(
 
     if (!isEnabled) {
         if (isReadOnly) {
-            SelectionContainer {
-                Column(
-                    modifier =
-                        modifier
-                            .verticalScroll(rememberScrollState()),
-                ) {
-                    Text(
-                        text = markdown,
-                        fontSize = fontSize,
-                        fontWeight = weight,
-                        color = textColor,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+            if (isPreview) {
+                Text(
+                    text = markdown,
+                    fontSize = fontSize,
+                    fontWeight = weight,
+                    color = textColor,
+                    modifier = modifier,
+                )
+            } else {
+                SelectionContainer {
+                    Column(
+                        modifier =
+                            modifier
+                                .verticalScroll(rememberScrollState()),
+                    ) {
+                        Text(
+                            text = markdown,
+                            fontSize = fontSize,
+                            fontWeight = weight,
+                            color = textColor,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         } else {
@@ -211,16 +221,26 @@ fun MarkdownText(
         }
 
     if (isTooLarge) {
-        SelectionContainer {
-            LazyColumn(modifier = modifier) {
-                item {
-                    Text(
-                        text = markdown,
-                        fontSize = fontSize,
-                        fontWeight = weight,
-                        color = textColor,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+        if (isPreview) {
+            Text(
+                text = markdown,
+                fontSize = fontSize,
+                fontWeight = weight,
+                color = textColor,
+                modifier = modifier,
+            )
+        } else {
+            SelectionContainer {
+                LazyColumn(modifier = modifier) {
+                    item {
+                        Text(
+                            text = markdown,
+                            fontSize = fontSize,
+                            fontWeight = weight,
+                            color = textColor,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }
