@@ -115,6 +115,7 @@ class NotesViewModel
                     val existingNote = currentSelection.find { it.id == event.note.id }
                     if (existingNote != null) {
                         currentSelection.remove(existingNote)
+                        state.value.selectedNotes.minus(existingNote)
                     } else {
                         currentSelection.add(event.note)
                     }
