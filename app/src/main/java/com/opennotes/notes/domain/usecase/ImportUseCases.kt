@@ -18,8 +18,10 @@
 
 package com.opennotes.notes.domain.usecase
 
+import com.opennotes.R
 import com.opennotes.notes.data.repository.FileHandler
 import com.opennotes.notes.data.repository.JsonHandler
+import com.opennotes.notes.domain.model.DEFAULT_NOTE_COLOR
 import com.opennotes.notes.domain.model.Note
 import com.opennotes.notes.domain.repository.NoteRepository
 import com.opennotes.notes.domain.util.ImportResult
@@ -40,7 +42,7 @@ class ImportUseCases(
                 }
 
             if (notesJson.isBlank()) {
-                return ImportResult.Error("File is empty")
+                return ImportResult.Error(R.string.error_file_is_empty)
             }
 
             // Deserialize with validation - catch invalid JSON first
@@ -48,11 +50,11 @@ class ImportUseCases(
                 try {
                     jsonHandler.parseToJsonArray(notesJson)
                 } catch (e: Exception) {
-                    return ImportResult.Error("Invalid JSON format: ${e.message}")
+                    return ImportResult.Error(R.string.error_invalid_json)
                 }
 
             if (rawNotes.isEmpty()) {
-                return ImportResult.Error("No notes found in file")
+                return ImportResult.Error(R.string.error_no_notes_found)
             }
 
             // Validate and construct trusted Note objects
@@ -70,7 +72,8 @@ class ImportUseCases(
                             ?: now
 
                     val updatedAt = rawNote["updatedAt"]?.jsonPrimitive?.longOrNull ?: createdAt
-                    val color = rawNote["color"]?.jsonPrimitive?.intOrNull ?: 0 // Default to transparent/black if missing
+                    val color =
+                        rawNote["color"]?.jsonPrimitive?.intOrNull?.takeIf { it != 0 } ?: DEFAULT_NOTE_COLOR
 
                     // Only create Note if it has at least some content or title
                     if (title?.isNotBlank() == true || content?.isNotBlank() == true) {
@@ -89,7 +92,7 @@ class ImportUseCases(
                 }
 
             if (validNotes.isEmpty()) {
-                return ImportResult.Error("No valid notes found")
+                return ImportResult.Error(R.string.error_no_valid_notes)
             }
 
             repository.insertNotes(validNotes)
@@ -97,7 +100,7 @@ class ImportUseCases(
             ImportResult.Success
         } catch (e: Exception) {
             e.printStackTrace()
-            ImportResult.Error("Failed to import notes: ${e.localizedMessage}")
+            ImportResult.Error(R.string.error_failed_import_notes)
         }
     }
 }

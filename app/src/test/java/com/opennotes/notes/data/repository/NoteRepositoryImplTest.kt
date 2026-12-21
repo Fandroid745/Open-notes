@@ -290,6 +290,15 @@ class NoteRepositoryImplTest {
             return updateRows
         }
 
+        override suspend fun updateActiveNoteContent(
+            id: Int,
+            title: String,
+            content: String,
+            color: Int,
+            updatedAt: Long,
+            isPinned: Boolean,
+        ): Int = updateRows
+
         override suspend fun updatePinned(
             ids: List<Int>,
             isPinned: Boolean,

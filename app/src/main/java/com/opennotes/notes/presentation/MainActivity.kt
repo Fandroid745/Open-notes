@@ -164,8 +164,8 @@ class MainActivity : AppCompatActivity() {
                     if (showContent) {
                         val navController = rememberNavController()
 
-                        LaunchedEffect(pendingImport) {
-                            if (pendingImport != null) {
+                        LaunchedEffect(pendingImport, incomingState) {
+                            if (pendingImport != null && incomingState is IncomingNoteState.Idle) {
                                 incomingNoteViewModel.importPending()
                             }
                         }
@@ -181,7 +181,7 @@ class MainActivity : AppCompatActivity() {
 
                                 is IncomingNoteState.Error -> {
                                     incomingNoteViewModel.consume()
-                                    Toast.makeText(this@MainActivity, state.message, Toast.LENGTH_LONG).show()
+                                    Toast.makeText(this@MainActivity, getString(state.messageResId), Toast.LENGTH_LONG).show()
                                 }
 
                                 IncomingNoteState.Idle,

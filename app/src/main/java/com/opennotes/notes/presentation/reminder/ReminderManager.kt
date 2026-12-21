@@ -20,8 +20,13 @@ package com.opennotes.notes.presentation.reminder
 
 import android.app.NotificationManager
 import android.content.Context
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.opennotes.notes.domain.model.Note
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -41,5 +46,36 @@ class ReminderManager
                 workManager.cancelUniqueWork(ReminderWorker.reminderWorkName(noteId))
                 notificationManager?.cancel(noteId)
             }
+        }
+
+        /** Schedules a note's saved reminder again, for example after it is restored from trash. */
+        fun scheduleReminder(note: Note) {
+            val noteId = note.id ?: return
+            val triggerTime = note.reminderTime ?: return
+            if (triggerTime <= System.currentTimeMillis()) return
+
+            val data =
+                Data
+                    .Builder()
+                    .putInt("NOTE_ID", noteId)
+                    .putLong("REMINDER_TIME", triggerTime)
+                    .putString("NOTE_TITLE", note.title.takeIf { it.isNotBlank() } ?: "Reminder")
+                    .putString("NOTE_CONTENT", note.content.takeIf { it.isNotBlank() } ?: "Open note to view details")
+
+            note.repeatInterval?.let { data.putLong("REPEAT_INTERVAL", it) }
+            note.repeatUnit?.let { data.putString("REPEAT_UNIT", it) }
+
+            val delay = (triggerTime - System.currentTimeMillis()).coerceAtLeast(1000L)
+            val workRequest =
+                OneTimeWorkRequestBuilder<ReminderWorker>()
+                    .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+                    .setInputData(data.build())
+                    .build()
+
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                ReminderWorker.reminderWorkName(noteId),
+                ExistingWorkPolicy.REPLACE,
+                workRequest,
+            )
         }
     }

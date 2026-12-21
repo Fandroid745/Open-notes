@@ -65,6 +65,27 @@ interface NoteDao {
         repeatUnit: String?,
     ): Int
 
+    @Query(
+        value =
+            """
+            UPDATE Note
+            SET title = :title,
+                content = :content,
+                color = :color,
+                updatedAt = :updatedAt,
+                isPinned = :isPinned
+            WHERE id = :id AND deletedAt IS NULL
+            """,
+    )
+    suspend fun updateActiveNoteContent(
+        id: Int,
+        title: String,
+        content: String,
+        color: Int,
+        updatedAt: Long,
+        isPinned: Boolean,
+    ): Int
+
     @Query(value = "UPDATE Note SET isPinned = :isPinned WHERE id IN (:ids) AND deletedAt IS NULL")
     suspend fun updatePinned(
         ids: List<Int>,
@@ -89,17 +110,7 @@ interface NoteDao {
         repeatUnit: String?,
     ): Int
 
-    @Query(
-        value =
-            """
-            UPDATE Note
-            SET deletedAt = :deletedAt,
-                reminderTime = NULL,
-                repeatInterval = NULL,
-                repeatUnit = NULL
-            WHERE id IN (:ids) AND deletedAt IS NULL
-            """,
-    )
+    @Query(value = "UPDATE Note SET deletedAt = :deletedAt WHERE id IN (:ids) AND deletedAt IS NULL")
     suspend fun moveNotesToTrash(
         ids: List<Int>,
         deletedAt: Long,

@@ -42,6 +42,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -102,6 +104,7 @@ class AddEditNoteViewModel
         private var autoSaveJob: Job? = null
         private var isNoteUnavailable = false
         private var isAutoSavePaused = false
+        private val saveMutex = Mutex()
 
         // Track if reminder was manually changed in this session to prevent overwrite from DB fetch
         private var isReminderDirty = false
@@ -202,78 +205,87 @@ class AddEditNoteViewModel
             WorkManager.getInstance(application).cancelUniqueWork(ReminderWorker.reminderWorkName(noteId))
         }
 
-        private suspend fun saveNoteInternal(): SaveResult {
-            val title = noteTitle.value.text
-            val content = noteContent.value.text
-            val color = noteColor.value
-            if (title.isBlank() && content.isBlank()) {
-                return SaveResult.Error
-            }
-            try {
-                val now = System.currentTimeMillis()
-                val createdAt = _noteTimestamp.value ?: now
+        private suspend fun saveNoteInternal(): SaveResult =
+            saveMutex.withLock {
+                val title = noteTitle.value.text
+                val content = noteContent.value.text
+                val color = noteColor.value
+                if (title.isBlank() && content.isBlank()) {
+                    return@withLock SaveResult.Error
+                }
+                try {
+                    val now = System.currentTimeMillis()
+                    val createdAt = _noteTimestamp.value ?: now
 
-                // If reminder hasn't been changed manually, check if worker updated it in DB
-                var reminderTime = noteReminderTime.value
-                var repeatInterval = noteRepeatInterval.value
-                var repeatUnit = noteRepeatUnit.value
+                    // If reminder hasn't been changed manually, check if worker updated it in DB
+                    var reminderTime = noteReminderTime.value
+                    var repeatInterval = noteRepeatInterval.value
+                    var repeatUnit = noteRepeatUnit.value
 
-                if (!isReminderDirty && currentNoteId != null) {
-                    noteUseCases.getNote(currentNoteId!!)?.let { dbNote ->
-                        if (dbNote.reminderTime != reminderTime) {
-                            reminderTime = dbNote.reminderTime
-                            repeatInterval = dbNote.repeatInterval
-                            repeatUnit = dbNote.repeatUnit
-                            _noteReminderTime.value = reminderTime
-                            _noteRepeatInterval.value = repeatInterval
-                            _noteRepeatUnit.value = repeatUnit
+                    if (!isReminderDirty && currentNoteId != null) {
+                        noteUseCases.getNote(currentNoteId!!)?.let { dbNote ->
+                            if (dbNote.reminderTime != reminderTime) {
+                                reminderTime = dbNote.reminderTime
+                                repeatInterval = dbNote.repeatInterval
+                                repeatUnit = dbNote.repeatUnit
+                                _noteReminderTime.value = reminderTime
+                                _noteRepeatInterval.value = repeatInterval
+                                _noteRepeatUnit.value = repeatUnit
+                            }
                         }
                     }
-                }
 
-                val existingNoteId = currentNoteId
-                val note =
-                    Note(
-                        title = title,
-                        content = content,
-                        color = color,
-                        createdAt = createdAt,
-                        updatedAt = now,
-                        isPinned = currentIsPinned,
-                        reminderTime = reminderTime,
-                        repeatInterval = repeatInterval,
-                        repeatUnit = repeatUnit,
-                        id = existingNoteId,
-                    )
+                    val existingNoteId = currentNoteId
+                    val note =
+                        Note(
+                            title = title,
+                            content = content,
+                            color = color,
+                            createdAt = createdAt,
+                            updatedAt = now,
+                            isPinned = currentIsPinned,
+                            reminderTime = reminderTime,
+                            repeatInterval = repeatInterval,
+                            repeatUnit = repeatUnit,
+                            id = existingNoteId,
+                        )
 
-                val result =
-                    if (existingNoteId == null) {
-                        val insertedId = noteUseCases.addNote(note)
-                        currentNoteId = insertedId
-                        _noteTimestamp.value = createdAt
-                        SaveResult.Success(insertedId)
-                    } else if (noteUseCases.updateNote(note)) {
-                        SaveResult.Success(existingNoteId)
-                    } else {
-                        SaveResult.NotFound
+                    val result =
+                        if (existingNoteId == null) {
+                            val insertedId = noteUseCases.addNote(note)
+                            currentNoteId = insertedId
+                            _noteTimestamp.value = createdAt
+                            SaveResult.Success(insertedId)
+                        } else {
+                            val didUpdate =
+                                if (isReminderDirty) {
+                                    noteUseCases.updateNote(note)
+                                } else {
+                                    noteUseCases.updateNote.updateContent(note)
+                                }
+                            if (didUpdate) {
+                                SaveResult.Success(existingNoteId)
+                            } else {
+                                SaveResult.NotFound
+                            }
+                        }
+
+                    if (result is SaveResult.Success) {
+                        isReminderDirty = false
+                        // Only mark clean if no newer edits arrived while the write was in flight.
+                        if (_noteTitle.value.text == title &&
+                            _noteContent.value.text == content &&
+                            _noteColor.intValue == color
+                        ) {
+                            _hasUnsavedChanges.value = false
+                        }
                     }
-
-                if (result is SaveResult.Success) {
-                    isReminderDirty = false
-                    // Only mark clean if no newer edits arrived while the write was in flight.
-                    if (_noteTitle.value.text == title &&
-                        _noteContent.value.text == content &&
-                        _noteColor.intValue == color
-                    ) {
-                        _hasUnsavedChanges.value = false
-                    }
+                    result
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    SaveResult.Error
                 }
-                return result
-            } catch (e: Exception) {
-                e.printStackTrace()
-                return SaveResult.Error
             }
-        }
 
         init {
             savedStateHandle.get<Int>("noteId")?.let { noteId ->
@@ -405,22 +417,13 @@ class AddEditNoteViewModel
                         try {
                             val localPath = fileHandler.saveImageToInternalStorage(event.uriString)
                             if (localPath != null) {
-                                val currentText = _noteContent.value.text
-                                val newText =
-                                    if (currentText.isBlank()) {
-                                        "!($localPath)\n"
-                                    } else {
-                                        "$currentText\n\n!($localPath)\n"
-                                    }
-                                _noteContent.value = _noteContent.value.copy(text = newText)
-                                savedStateHandle["content"] = newText
-                                _hasUnsavedChanges.value = true
+                                _eventFlow.send(UiEvent.ImageInserted(localPath))
                             } else {
                                 _eventFlow.send(UiEvent.ShowSnackbar(messageResId = R.string.error_insert_image))
                             }
                         } catch (e: Exception) {
                             e.printStackTrace()
-                            _eventFlow.send(UiEvent.ShowSnackbar(message = "Failed to insert image: ${e.message}"))
+                            _eventFlow.send(UiEvent.ShowSnackbar(messageResId = R.string.error_insert_image))
                         }
                     }
                 }
@@ -478,5 +481,9 @@ class AddEditNoteViewModel
             ) : UiEvent()
 
             object NoteUnavailable : UiEvent()
+
+            data class ImageInserted(
+                val localPath: String,
+            ) : UiEvent()
         }
     }

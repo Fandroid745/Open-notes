@@ -167,11 +167,6 @@ fun AddEditNoteScreen(
             contract = ActivityResultContracts.PickVisualMedia(),
             onResult = { uri ->
                 uri?.let {
-                    undoHistory.recordBeforeChange(
-                        EditorUndoHistory.Field.CONTENT,
-                        currentEditorSnapshot(),
-                        forceNewStep = true,
-                    )
                     viewModel.onEvent(AddEditNoteEvent.InsertImage(it.toString()))
                 }
             },
@@ -258,6 +253,23 @@ fun AddEditNoteScreen(
 
                     is AddEditNoteViewModel.UiEvent.NoteUnavailable -> {
                         navController.navigateUp()
+                    }
+
+                    is AddEditNoteViewModel.UiEvent.ImageInserted -> {
+                        undoHistory.recordBeforeChange(
+                            EditorUndoHistory.Field.CONTENT,
+                            currentEditorSnapshot(),
+                            forceNewStep = true,
+                        )
+                        val currentText = viewModel.noteContent.value.text
+                        val newText =
+                            if (currentText.isBlank()) {
+                                "!(${event.localPath})\n"
+                            } else {
+                                "$currentText\n\n!(${event.localPath})\n"
+                            }
+                        contentTextFieldValue = contentTextFieldValue.copy(text = newText)
+                        viewModel.onEvent(AddEditNoteEvent.EnteredContent(newText))
                     }
                 }
             }

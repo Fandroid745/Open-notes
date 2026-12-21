@@ -74,20 +74,42 @@ class ReminderWorker
                     return Result.success()
                 }
 
-                var nextTime: Long? = null
+                val isRepeating =
+                    note.repeatInterval != null && note.repeatInterval > 0 && note.repeatUnit != null
+                val nextTime =
+                    if (isRepeating) {
+                        ReminderUtils.calculateNextTriggerTime(
+                            currentReminderTime,
+                            note.repeatInterval!!,
+                            note.repeatUnit!!,
+                        )
+                    } else {
+                        null
+                    }
+
+                // Deliver before claiming the reminder in the database. If delivery or
+                // scheduling fails, the retry still sees the old reminder time.
+                showNotification(
+                    noteId = noteId,
+                    title = note.title.ifBlank { applicationContext.getString(R.string.reminder_notification_title) },
+                    content = note.content.ifBlank { applicationContext.getString(R.string.reminder_notification_content) },
+                )
+
+                if (nextTime != null) {
+                    scheduleNextReminder(
+                        triggerTime = nextTime,
+                        noteId = noteId,
+                        title = note.title,
+                        content = note.content,
+                    )
+                }
+
                 val updatedRows =
-                    if (note.repeatInterval != null && note.repeatInterval > 0 && note.repeatUnit != null) {
-                        val next =
-                            ReminderUtils.calculateNextTriggerTime(
-                                currentReminderTime,
-                                note.repeatInterval,
-                                note.repeatUnit,
-                            )
-                        nextTime = next
+                    if (isRepeating) {
                         noteUseCases.updateReminder(
                             id = noteId,
                             expectedReminderTime = currentReminderTime,
-                            reminderTime = next,
+                            reminderTime = nextTime,
                             repeatInterval = note.repeatInterval,
                             repeatUnit = note.repeatUnit,
                         )
@@ -101,26 +123,9 @@ class ReminderWorker
                         )
                     }
 
-                if (updatedRows == 0) return Result.success()
-
-                showNotification(
-                    noteId = noteId,
-                    title = note.title.ifBlank { applicationContext.getString(R.string.reminder_notification_title) },
-                    content = note.content.ifBlank { applicationContext.getString(R.string.reminder_notification_content) },
-                )
-
-                if (noteUseCases.getNote(noteId) == null) {
+                if (updatedRows == 0 || noteUseCases.getNote(noteId) == null) {
                     cancelNotification(noteId)
                     return Result.success()
-                }
-
-                if (nextTime != null) {
-                    scheduleNextReminder(
-                        triggerTime = nextTime,
-                        noteId = noteId,
-                        title = note.title,
-                        content = note.content,
-                    )
                 }
 
                 Result.success()

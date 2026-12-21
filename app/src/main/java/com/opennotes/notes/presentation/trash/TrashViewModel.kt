@@ -27,8 +27,10 @@ import com.opennotes.notes.domain.model.Note
 import com.opennotes.notes.domain.usecase.NoteUseCases
 import com.opennotes.notes.presentation.reminder.ReminderManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -64,13 +66,26 @@ class TrashViewModel
             val noteId = note.id ?: return
             viewModelScope.launch {
                 val restored =
-                    runCatching {
+                    try {
                         noteUseCases.restoreNotes(listOf(noteId))
-                    }.getOrNull()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        -1
+                    }
 
                 when {
-                    restored == null -> _events.send(TrashEvent.ShowMessage(R.string.trash_operation_failed))
-                    restored > 0 -> _events.send(TrashEvent.ShowMessage(R.string.note_restored_msg))
+                    restored < 0 -> _events.send(TrashEvent.ShowMessage(R.string.trash_operation_failed))
+                    restored > 0 -> {
+                        try {
+                            noteUseCases.getNote(noteId)?.let(reminderManager::scheduleReminder)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            // Restore already succeeded. Reminder rescheduling is best effort.
+                        }
+                        _events.send(TrashEvent.ShowMessage(R.string.note_restored_msg))
+                    }
                 }
             }
         }
@@ -79,14 +94,24 @@ class TrashViewModel
             val noteId = note.id ?: return
             viewModelScope.launch {
                 val deleted =
-                    runCatching {
+                    try {
                         noteUseCases.deleteNotesPermanently(listOf(noteId))
-                    }.getOrNull()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        -1
+                    }
 
                 when {
-                    deleted == null -> _events.send(TrashEvent.ShowMessage(R.string.trash_operation_failed))
+                    deleted < 0 -> _events.send(TrashEvent.ShowMessage(R.string.trash_operation_failed))
                     deleted > 0 -> {
-                        runCatching { reminderManager.cancelReminders(listOf(noteId)) }
+                        try {
+                            reminderManager.cancelReminders(listOf(noteId))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            // Note is already gone. A stale reminder is not fatal.
+                        }
                         _events.send(TrashEvent.ShowMessage(R.string.note_deleted_forever_msg))
                     }
                 }
@@ -94,17 +119,34 @@ class TrashViewModel
         }
 
         fun emptyTrash() {
-            val noteIds = _notes.value.mapNotNull { it.id }
             viewModelScope.launch {
+                val noteIds =
+                    try {
+                        noteUseCases.getTrashNotes().first().mapNotNull { it.id }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
                 val deleted =
-                    runCatching {
+                    try {
                         noteUseCases.emptyTrash()
-                    }.getOrNull()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        -1
+                    }
 
                 when {
-                    deleted == null -> _events.send(TrashEvent.ShowMessage(R.string.trash_operation_failed))
+                    deleted < 0 -> _events.send(TrashEvent.ShowMessage(R.string.trash_operation_failed))
                     deleted > 0 -> {
-                        runCatching { reminderManager.cancelReminders(noteIds) }
+                        try {
+                            reminderManager.cancelReminders(noteIds)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            // Notes are already gone. A stale reminder is not fatal.
+                        }
                         _events.send(TrashEvent.ShowMessage(R.string.trash_emptied_msg))
                     }
                 }

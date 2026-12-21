@@ -18,12 +18,14 @@
 
 package com.opennotes.notes.domain.util
 
+import androidx.annotation.StringRes
+
 sealed class TextImportResult {
     data class Success(
         val noteId: Int,
     ) : TextImportResult()
 
     data class Error(
-        val message: String,
+        @StringRes val messageResId: Int,
     ) : TextImportResult()
 }

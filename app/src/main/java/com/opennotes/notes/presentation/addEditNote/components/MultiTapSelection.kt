@@ -70,11 +70,11 @@ internal fun Modifier.multiTapSelection(
                     val change = event.changes.firstOrNull { it.id == down.id }
                     when {
                         change == null -> canceled = true
+                        change.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis ->
+                            canceled = true
                         change.changedToUpIgnoreConsumed() -> up = change
                         !change.pressed -> canceled = true
                         (change.position - downPosition).getDistance() > viewConfiguration.touchSlop ->
-                            canceled = true
-                        change.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis ->
                             canceled = true
                     }
                 }
@@ -120,7 +120,12 @@ internal fun Modifier.multiTapSelection(
                         tapCount = 0
                     }
                     tapCount == 1 && onSingleTap != null -> {
-                        singleTapJob?.cancel()
+                        // A new tap far from the pending one is a separate single tap.
+                        // Flush the pending tap instead of dropping it.
+                        if (singleTapJob?.isActive == true) {
+                            singleTapJob?.cancel()
+                            onSingleTap()
+                        }
                         val timeout = viewConfiguration.doubleTapTimeoutMillis
                         singleTapJob =
                             scope.launch {

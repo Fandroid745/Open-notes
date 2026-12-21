@@ -218,7 +218,8 @@ class SettingsViewModel
                         _uiEvent.send(
                             UiEvent.ShowSnackbar(messageResId = R.string.notes_exported_msg),
                         )
-                    is ExportResult.Error -> _uiEvent.send(UiEvent.ShowSnackbar(message = result.message))
+                    is ExportResult.Error ->
+                        _uiEvent.send(UiEvent.ShowSnackbar(messageResId = result.messageResId))
                 }
             }
         }
@@ -234,14 +235,14 @@ class SettingsViewModel
                         is ImportResult.Success ->
                             _uiEvent.send(UiEvent.ShowSnackbar(messageResId = R.string.notes_imported_msg))
                         is ImportResult.Error ->
-                            _uiEvent.send(UiEvent.ShowSnackbar(message = result.message))
+                            _uiEvent.send(UiEvent.ShowSnackbar(messageResId = result.messageResId))
                     }
                 } else {
                     when (val result = noteUseCases.importTextNote(uriString)) {
                         is TextImportResult.Success ->
                             _uiEvent.send(UiEvent.ShowSnackbar(messageResId = R.string.note_imported_msg))
                         is TextImportResult.Error ->
-                            _uiEvent.send(UiEvent.ShowSnackbar(message = result.message))
+                            _uiEvent.send(UiEvent.ShowSnackbar(messageResId = result.messageResId))
                     }
                 }
             }

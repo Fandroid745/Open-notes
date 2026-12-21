@@ -37,6 +37,8 @@ data class Note(
     val deletedAt: Long? = null,
 )
 
+const val DEFAULT_NOTE_COLOR: Int = 0xFFF5F5F5.toInt()
+
 class InvalidNoteException(
     message: String,
 ) : Exception(message)

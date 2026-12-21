@@ -95,6 +95,27 @@ internal fun toggleChecklistMarker(
     return value.copy(text = String(text), composition = null)
 }
 
+/** Returns true when the line starting at [lineStart] sits inside a fenced code block. */
+private fun isInsideFencedCode(
+    text: String,
+    lineStart: Int,
+): Boolean {
+    var inCodeBlock = false
+    var start = 0
+    while (start < lineStart) {
+        val end = text.indexOf('\n', start).let { if (it == -1) text.length else it }
+        val line = text.subSequence(start, end)
+        if (inCodeBlock) {
+            if (line == "```") inCodeBlock = false
+        } else if (line.startsWith("```")) {
+            inCodeBlock = true
+        }
+        if (end >= lineStart) break
+        start = end + 1
+    }
+    return inCodeBlock
+}
+
 /**
  * Applies checklist continuation when Enter inserts a newline.
  *
@@ -113,6 +134,7 @@ internal fun continueChecklistOnEnter(
 
     val lineEnd = caret - 1
     val lineStart = if (lineEnd == 0) 0 else current.text.lastIndexOf('\n', lineEnd - 1) + 1
+    if (isInsideFencedCode(current.text, lineStart)) return current
     val line = current.text.substring(lineStart, lineEnd)
     val entry = checklistEntry.matchEntire(line) ?: return current
 

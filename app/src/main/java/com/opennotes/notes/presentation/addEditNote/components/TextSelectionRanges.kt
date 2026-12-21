@@ -42,9 +42,10 @@ internal fun paragraphSelectionAt(
 
     if (start < end) return TextRange(start, end)
 
-    // Offset lands on a newline or a blank line: fall back to the paragraph before it.
-    if (start > 0) {
-        val previousEnd = start - 1
+    // Offset lands on a newline or a blank line: find the closest non-empty paragraph
+    // before it, skipping any number of blank lines.
+    var previousEnd = start - 1
+    while (previousEnd >= 0) {
         val previousStart =
             if (previousEnd == 0) {
                 0
@@ -54,6 +55,8 @@ internal fun paragraphSelectionAt(
         if (previousStart < previousEnd) {
             return TextRange(previousStart, previousEnd)
         }
+        if (previousStart == 0) break
+        previousEnd = previousStart - 1
     }
 
     return TextRange(start, start)

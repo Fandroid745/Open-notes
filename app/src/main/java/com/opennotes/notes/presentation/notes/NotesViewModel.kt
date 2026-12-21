@@ -18,18 +18,23 @@
 
 package com.opennotes.notes.presentation.notes
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.opennotes.R
 import com.opennotes.notes.domain.model.Note
 import com.opennotes.notes.domain.usecase.NoteUseCases
 import com.opennotes.notes.presentation.reminder.ReminderManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -47,6 +52,20 @@ class NotesViewModel
         val state: State<NotesState> = _state
         private var getNotesJob: Job? = null
         private val trashMutex = Mutex()
+
+        private val _events = Channel<NotesUiEvent>(Channel.BUFFERED)
+        val events = _events.receiveAsFlow()
+
+        sealed class NotesUiEvent {
+            data class NotesMovedToTrash(
+                val noteIds: List<Int>,
+                val count: Int,
+            ) : NotesUiEvent()
+
+            data class ShowMessage(
+                @StringRes val messageResId: Int,
+            ) : NotesUiEvent()
+        }
 
         private val savedSortOrder =
             savedStateHandle
@@ -135,9 +154,25 @@ class NotesViewModel
                 val noteIds = notes.mapNotNull { it.id }.distinct()
                 if (noteIds.isEmpty()) return@withLock
 
-                val moved = runCatching { noteUseCases.moveNotesToTrash(noteIds) }.getOrDefault(0)
+                val moved =
+                    try {
+                        noteUseCases.moveNotesToTrash(noteIds)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        0
+                    }
                 if (moved > 0) {
-                    runCatching { reminderManager.cancelReminders(noteIds) }
+                    try {
+                        reminderManager.cancelReminders(noteIds)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        // The notes are in trash. A stale notification is not fatal.
+                    }
+                    _events.send(NotesUiEvent.NotesMovedToTrash(noteIds, moved))
+                } else {
+                    _events.send(NotesUiEvent.ShowMessage(R.string.trash_operation_failed))
                 }
             }
 
@@ -146,7 +181,27 @@ class NotesViewModel
                 val validIds = noteIds.distinct()
                 if (validIds.isEmpty()) return@withLock
 
-                runCatching { noteUseCases.restoreNotes(validIds) }
+                val restored =
+                    try {
+                        noteUseCases.restoreNotes(validIds)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        -1
+                    }
+                if (restored < 0) {
+                    _events.send(NotesUiEvent.ShowMessage(R.string.trash_operation_failed))
+                    return@withLock
+                }
+                validIds.forEach { id ->
+                    try {
+                        noteUseCases.getNote(id)?.let(reminderManager::scheduleReminder)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        // Restore already succeeded. Reminder rescheduling is best effort.
+                    }
+                }
             }
 
         private fun getNotes(sortOrder: SortOrder) {

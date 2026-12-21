@@ -51,12 +51,24 @@ class NoteRepositoryImpl(
         ) > 0
     }
 
+    override suspend fun updateNoteContent(note: Note): Boolean {
+        val id = note.id ?: return false
+        return dao.updateActiveNoteContent(
+            id = id,
+            title = note.title,
+            content = note.content,
+            color = note.color,
+            updatedAt = note.updatedAt,
+            isPinned = note.isPinned,
+        ) > 0
+    }
+
     override suspend fun setPinned(
         ids: List<Int>,
         isPinned: Boolean,
     ): Int {
         if (ids.isEmpty()) return 0
-        return dao.updatePinned(ids.distinct(), isPinned)
+        return ids.distinct().chunked(SQLITE_BATCH_SIZE).sumOf { chunk -> dao.updatePinned(chunk, isPinned) }
     }
 
     override suspend fun updateReminder(
@@ -72,17 +84,17 @@ class NoteRepositoryImpl(
         deletedAt: Long,
     ): Int {
         if (ids.isEmpty()) return 0
-        return dao.moveNotesToTrash(ids.distinct(), deletedAt)
+        return ids.distinct().chunked(SQLITE_BATCH_SIZE).sumOf { chunk -> dao.moveNotesToTrash(chunk, deletedAt) }
     }
 
     override suspend fun restoreNotes(ids: List<Int>): Int {
         if (ids.isEmpty()) return 0
-        return dao.restoreNotes(ids.distinct())
+        return ids.distinct().chunked(SQLITE_BATCH_SIZE).sumOf { chunk -> dao.restoreNotes(chunk) }
     }
 
     override suspend fun deleteNotesPermanently(ids: List<Int>): Int {
         if (ids.isEmpty()) return 0
-        return dao.deleteNotesPermanently(ids.distinct())
+        return ids.distinct().chunked(SQLITE_BATCH_SIZE).sumOf { chunk -> dao.deleteNotesPermanently(chunk) }
     }
 
     override suspend fun emptyTrash(): Int = dao.emptyTrash()
@@ -92,5 +104,10 @@ class NoteRepositoryImpl(
     override suspend fun insertNotes(notes: List<Note>) {
         if (notes.isEmpty()) return
         dao.insertAll(notes.map { it.copy(id = null, deletedAt = null).toNoteEntity() })
+    }
+
+    private companion object {
+        // Stay well below the SQLite limit on bind variables per query.
+        const val SQLITE_BATCH_SIZE = 500
     }
 }

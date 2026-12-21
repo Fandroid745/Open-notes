@@ -18,6 +18,7 @@
 
 package com.opennotes.notes.presentation.incoming
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.opennotes.notes.domain.usecase.NoteUseCases
@@ -51,7 +52,7 @@ sealed interface IncomingNoteState {
     ) : IncomingNoteState
 
     data class Error(
-        val message: String,
+        @StringRes val messageResId: Int,
     ) : IncomingNoteState
 }
 
@@ -70,23 +71,26 @@ class IncomingNoteViewModel
         private val _state = MutableStateFlow<IncomingNoteState>(IncomingNoteState.Idle)
         val state: StateFlow<IncomingNoteState> = _state.asStateFlow()
 
+        private val queue = ArrayDeque<IncomingNoteRequest>()
         private val _pending = MutableStateFlow<IncomingNoteRequest?>(null)
         val pending: StateFlow<IncomingNoteRequest?> = _pending.asStateFlow()
 
         /**
          * Holds the request until the note list is unlocked, so a locked app never imports
-         * content the user has not authenticated for.
+         * content the user has not authenticated for. Requests queue up so a second share
+         * is not lost while the first import is still running.
          */
         fun enqueue(request: IncomingNoteRequest) {
-            _pending.value = request
+            queue.addLast(request)
+            _pending.value = queue.first()
         }
 
         /** Starts a queued import. Call once the content is visible. */
         fun importPending() {
-            val request = _pending.value ?: return
             if (_state.value != IncomingNoteState.Idle) return
+            val request = queue.removeFirstOrNull() ?: return
 
-            _pending.value = null
+            _pending.value = queue.firstOrNull()
             _state.value = IncomingNoteState.Importing
             viewModelScope.launch {
                 val result =
@@ -102,7 +106,7 @@ class IncomingNoteViewModel
                 _state.value =
                     when (result) {
                         is TextImportResult.Success -> IncomingNoteState.Imported(result.noteId)
-                        is TextImportResult.Error -> IncomingNoteState.Error(result.message)
+                        is TextImportResult.Error -> IncomingNoteState.Error(result.messageResId)
                     }
             }
         }

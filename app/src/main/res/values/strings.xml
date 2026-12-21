@@ -215,6 +215,15 @@
     <string name="invalid_hex_code">Invalid hex code</string>
     <string name="error_save_note">Couldn\'t save note</string>
     <string name="error_insert_image">Failed to insert image</string>
+    <string name="error_could_not_read_file">Could not read the file</string>
+    <string name="error_not_text_file">Not a text file</string>
+    <string name="error_text_too_large">Text is too large</string>
+    <string name="error_nothing_to_import">Nothing to import</string>
+    <string name="error_could_not_save_note">Could not save the note</string>
+    <string name="error_failed_import_notes">Failed to import notes</string>
+    <string name="error_no_notes_to_export">No notes to export</string>
+    <string name="error_could_not_save_export">Could not save the file to the selected location</string>
+    <string name="error_failed_export_notes">Failed to export notes</string>
 
     <!-- Accessibility Descriptions -->
     <string name="back_desc">Back</string>

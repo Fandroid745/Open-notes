@@ -63,6 +63,7 @@ interface FileHandler {
     suspend fun exportBackupToZip(
         uriString: String,
         notesJson: String,
+        imageNames: Set<String> = emptySet(),
     ): Boolean
 }
 
@@ -231,6 +232,7 @@ class AndroidFileHandler(
     override suspend fun exportBackupToZip(
         uriString: String,
         notesJson: String,
+        imageNames: Set<String>,
     ): Boolean =
         withContext(Dispatchers.IO) {
             try {
@@ -245,7 +247,7 @@ class AndroidFileHandler(
                         val imagesDir = File(application.filesDir, "images")
                         if (imagesDir.exists() && imagesDir.isDirectory) {
                             imagesDir.listFiles()?.forEach { file ->
-                                if (file.isFile) {
+                                if (file.isFile && file.name in imageNames) {
                                     zos.putNextEntry(java.util.zip.ZipEntry("images/${file.name}"))
                                     file.inputStream().use { input ->
                                         input.copyTo(zos)

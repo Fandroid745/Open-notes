@@ -32,6 +32,8 @@ interface NoteRepository {
 
     suspend fun updateNote(note: Note): Boolean
 
+    suspend fun updateNoteContent(note: Note): Boolean
+
     suspend fun setPinned(
         ids: List<Int>,
         isPinned: Boolean,

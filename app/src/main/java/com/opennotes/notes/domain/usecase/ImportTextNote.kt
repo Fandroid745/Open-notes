@@ -18,13 +18,16 @@
 
 package com.opennotes.notes.domain.usecase
 
+import androidx.annotation.StringRes
+import com.opennotes.R
 import com.opennotes.notes.data.repository.FileHandler
+import com.opennotes.notes.domain.model.DEFAULT_NOTE_COLOR
 import com.opennotes.notes.domain.model.Note
 import com.opennotes.notes.domain.repository.NoteRepository
 import com.opennotes.notes.domain.util.TextImportResult
 
 /** Keeps imported text files small enough to store and render comfortably. */
-internal const val MAX_IMPORTED_TEXT_CHARS = 5_000_000
+internal const val MAX_IMPORTED_TEXT_CHARS = 500_000
 
 internal const val MAX_IMPORTED_TITLE_LENGTH = 80
 
@@ -96,13 +99,13 @@ class ImportTextNote(
         val content =
             try {
                 fileHandler.readTextFromUri(uriString, MAX_IMPORTED_TEXT_CHARS)
-            } catch (e: Exception) {
-                return TextImportResult.Error(e.localizedMessage ?: "Could not read the file")
+            } catch (_: Exception) {
+                return TextImportResult.Error(R.string.error_could_not_read_file)
             }
 
         // Explicit intents can bypass MIME filters and hand us binary data.
         if (content.contains('\u0000')) {
-            return TextImportResult.Error("Not a text file")
+            return TextImportResult.Error(R.string.error_not_text_file)
         }
 
         val displayName = fileHandler.getDisplayName(uriString)
@@ -110,7 +113,7 @@ class ImportTextNote(
             content = content,
             titleHint = displayName,
             hintIsFileName = true,
-            emptyMessage = "The file is empty",
+            emptyMessageResId = R.string.error_file_is_empty,
         )
     }
 
@@ -119,13 +122,13 @@ class ImportTextNote(
         subject: String?,
     ): TextImportResult =
         if (text.length > MAX_IMPORTED_TEXT_CHARS) {
-            TextImportResult.Error("Text is too large")
+            TextImportResult.Error(R.string.error_text_too_large)
         } else {
             createNote(
                 content = text,
                 titleHint = subject,
                 hintIsFileName = false,
-                emptyMessage = "Nothing to import",
+                emptyMessageResId = R.string.error_nothing_to_import,
             )
         }
 
@@ -133,11 +136,11 @@ class ImportTextNote(
         content: String,
         titleHint: String?,
         hintIsFileName: Boolean,
-        emptyMessage: String,
+        @StringRes emptyMessageResId: Int,
     ): TextImportResult {
         val draft =
             textNoteDraft(content, titleHint, hintIsFileName)
-                ?: return TextImportResult.Error(emptyMessage)
+                ?: return TextImportResult.Error(emptyMessageResId)
 
         val now = System.currentTimeMillis()
         return try {
@@ -148,12 +151,12 @@ class ImportTextNote(
                         content = draft.content,
                         createdAt = now,
                         updatedAt = now,
-                        color = 0,
+                        color = DEFAULT_NOTE_COLOR,
                     ),
                 )
             TextImportResult.Success(noteId)
-        } catch (e: Exception) {
-            TextImportResult.Error(e.localizedMessage ?: "Could not save the note")
+        } catch (_: Exception) {
+            TextImportResult.Error(R.string.error_could_not_save_note)
         }
     }
 }

@@ -52,5 +52,14 @@ object AppIconManager {
                 )
             }
         }
+
+        // Legacy alias from before the Default icon was renamed.
+        packageManager.setComponentEnabledSetting(
+            ComponentName(context, LEGACY_ORANGE_ALIAS),
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP,
+        )
     }
+
+    private const val LEGACY_ORANGE_ALIAS = "com.opennotes.featureNode.presentation.MainActivityOrange"
 }

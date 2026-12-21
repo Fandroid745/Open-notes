@@ -32,4 +32,12 @@ class UpdateNote(
         }
         return repository.updateNote(note)
     }
+
+    @Throws(InvalidNoteException::class)
+    suspend fun updateContent(note: Note): Boolean {
+        if (note.title.isBlank() && note.content.isBlank()) {
+            throw InvalidNoteException("Either a title or content must be provided")
+        }
+        return repository.updateNoteContent(note)
+    }
 }
