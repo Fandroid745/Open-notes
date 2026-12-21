@@ -53,6 +53,25 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="opennotes" android:host="note" />
             </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="text/plain" />
+                <data android:scheme="content" android:mimeType="text/markdown" />
+                <data android:scheme="content" android:mimeType="text/x-markdown" />
+                <data android:scheme="file" android:mimeType="text/plain" />
+                <data android:scheme="file" android:mimeType="text/markdown" />
+                <data android:scheme="file" android:mimeType="text/x-markdown" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="text/x-markdown" />
+            </intent-filter>
         </activity>
 
         <activity-alias
@@ -60,6 +79,7 @@
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -129,6 +149,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_red"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_red_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -142,6 +163,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_pink"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_pink_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -155,6 +177,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_purple"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_purple_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -168,6 +191,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_deep_purple"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_deep_purple_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -181,6 +205,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_indigo"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_indigo_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -194,6 +219,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_blue"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_blue_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -207,6 +233,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_light_blue"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_light_blue_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -220,6 +247,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_cyan"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_cyan_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -233,6 +261,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_teal"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_teal_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -246,6 +275,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_green"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_green_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -259,6 +289,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_light_green"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_light_green_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -272,6 +303,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_lime"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_lime_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -285,6 +317,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_yellow"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_yellow_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -298,6 +331,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_amber"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_amber_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -311,6 +345,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_orange"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_orange_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -324,6 +359,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_deep_orange"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_deep_orange_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -337,6 +373,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_brown"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_brown_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -350,6 +387,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_grey"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_grey_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -363,6 +401,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_blue_grey"
+            android:label="@string/app_name"
             android:roundIcon="@mipmap/ic_launcher_blue_grey_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>
@@ -375,6 +414,569 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_black"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_black_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Launcher label: Notes -->
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityDefaultNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityRedNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_red"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_red_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityPinkNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pink"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_pink_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityPurpleNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_purple"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_purple_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityDeepPurpleNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_deep_purple"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_deep_purple_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityIndigoNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_indigo"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_indigo_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityBlueNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_blue"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_blue_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityLightBlueNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_light_blue"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_light_blue_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityCyanNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cyan"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_cyan_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityTealNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_teal"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_teal_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityGreenNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_green"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_green_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityLightGreenNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_light_green"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_light_green_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityLimeNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_lime"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_lime_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityYellowNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_yellow"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_yellow_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityAmberNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_amber"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_amber_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityDeepOrangeNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_deep_orange"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_deep_orange_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityBrownNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_brown"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_brown_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityGreyNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_grey"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_grey_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityBlueGreyNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_blue_grey"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_blue_grey_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityBlackNotes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_black"
+            android:label="@string/app_name_notes"
+            android:roundIcon="@mipmap/ic_launcher_black_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Launcher label: Notepad -->
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityDefaultNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityRedNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_red"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_red_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityPinkNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pink"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_pink_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityPurpleNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_purple"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_purple_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityDeepPurpleNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_deep_purple"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_deep_purple_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityIndigoNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_indigo"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_indigo_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityBlueNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_blue"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_blue_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityLightBlueNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_light_blue"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_light_blue_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityCyanNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cyan"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_cyan_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityTealNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_teal"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_teal_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityGreenNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_green"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_green_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityLightGreenNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_light_green"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_light_green_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityLimeNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_lime"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_lime_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityYellowNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_yellow"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_yellow_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityAmberNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_amber"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_amber_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityDeepOrangeNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_deep_orange"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_deep_orange_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityBrownNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_brown"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_brown_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityGreyNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_grey"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_grey_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityBlueGreyNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_blue_grey"
+            android:label="@string/app_name_notepad"
+            android:roundIcon="@mipmap/ic_launcher_blue_grey_round"
+            android:targetActivity="com.opennotes.notes.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="com.opennotes.featureNode.presentation.MainActivityBlackNotepad"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_black"
+            android:label="@string/app_name_notepad"
             android:roundIcon="@mipmap/ic_launcher_black_round"
             android:targetActivity="com.opennotes.notes.presentation.MainActivity">
             <intent-filter>

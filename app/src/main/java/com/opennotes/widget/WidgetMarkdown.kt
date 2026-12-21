@@ -64,11 +64,11 @@ fun WidgetText(
     val lineProcessors =
         listOf(
             HeadingProcessor(),
+            CheckboxProcessor(),
             ListItemProcessor(),
             CodeBlockProcessor(),
             QuoteProcessor(),
             ImageInsertionProcessor(),
-            CheckboxProcessor(),
         )
     val markdownBuilder = MarkdownBuilder(lines, lineProcessors)
     markdownBuilder.parse()

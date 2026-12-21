@@ -45,7 +45,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -70,7 +69,6 @@ fun AppearanceSettingsScreen(
                         style =
                             MaterialTheme.typography.headlineLarge.copy(
                                 fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.15.sp,
                             ),
                     )
                 },
@@ -166,7 +164,19 @@ fun AppearanceSettingsScreen(
                     currentIcon = settings.appIcon,
                     onIconChange = { selectedIcon ->
                         viewModel.setAppIcon(selectedIcon)
-                        AppIconManager.setAppIcon(context, selectedIcon)
+                        AppIconManager.setLauncherAppearance(context, selectedIcon, settings.appName)
+                    },
+                )
+            }
+            item {
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+            }
+            item {
+                AppNamePicker(
+                    currentName = settings.appName,
+                    onNameChange = { selectedName ->
+                        viewModel.setAppName(selectedName)
+                        AppIconManager.setLauncherAppearance(context, settings.appIcon, selectedName)
                     },
                 )
             }

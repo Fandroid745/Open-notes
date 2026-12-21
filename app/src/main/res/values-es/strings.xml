@@ -172,4 +172,11 @@
     <string name="delete_selected_desc">Eliminar seleccionadas</string>
     <string name="keyboard_mode_desc">Cambiar a teclado</string>
     <string name="clock_mode_desc">Cambiar a reloj</string>
+    <string name="app_name_title">Nombre de la aplicación</string>
+    <string name="app_name_notes">Notas</string>
+    <string name="app_name_notepad">Bloc de notas</string>
+    <string name="app_name_change_title">¿Cambiar el nombre de la aplicación?</string>
+    <string name="app_name_change_message">Cambiar el nombre de la aplicación requiere reiniciar la aplicación. Su pantalla de inicio puede refrescarse momentáneamente. ¿Desea proceder?</string>
+    <string name="app_name_apply">Cambiar</string>
+    <string name="note_imported_msg">Nota importada</string>
 </resources>

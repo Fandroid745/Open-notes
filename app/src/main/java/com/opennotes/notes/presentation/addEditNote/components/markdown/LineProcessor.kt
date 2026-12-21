@@ -55,15 +55,20 @@ class CodeBlockProcessor : MarkdownLineProcessor {
 }
 
 class CheckboxProcessor : MarkdownLineProcessor {
-    override fun canProcessLine(line: String): Boolean = line.matches(Regex("^([\\-*]\\s*)?\\[[ xX]]( .*)?"))
+    override fun canProcessLine(line: String): Boolean = checkboxLine.matches(line)
 
     override fun processLine(
         line: String,
         builder: MarkdownBuilder,
     ) {
-        val checked = line.contains(Regex("\\[[Xx]]"))
+        val match = checkboxLine.matchEntire(line)
+        val checked = match?.groupValues?.get(2)?.equals("x", ignoreCase = true) == true
         val text = line.replace(Regex("^([\\-*]\\s*)?\\[[ xX]] ?"), "").trim()
         builder.add(CheckboxItem(text, checked, builder.lineIndex))
+    }
+
+    private companion object {
+        val checkboxLine = Regex("^([-*]\\s*)?\\[([ xX])](?: .*)?$")
     }
 }
 
@@ -177,8 +182,9 @@ fun String.stripMarkdown(): String {
             trimmedLine.startsWith(">") -> {
                 processedLine = processedLine.dropWhile { it == '>' }.trim()
             }
-            trimmedLine.matches(Regex("^([\\-*]\\s*)?\\[[ xX]]( .*)?")) -> {
-                val isChecked = processedLine.contains(Regex("\\[[Xx]]"))
+            trimmedLine.matches(Regex("^([\\-*]\\s*)?\\[[ xX]]( .*)?$")) -> {
+                val match = Regex("^([\\-*]\\s*)?\\[([ xX])]").find(trimmedLine)
+                val isChecked = match?.groupValues?.get(2)?.equals("x", ignoreCase = true) == true
                 val text = trimmedLine.replace(Regex("^([\\-*]\\s*)?\\[[ xX]] ?"), "").trim()
                 processedLine = (if (isChecked) "[✓] " else "[ ] ") + text
             }

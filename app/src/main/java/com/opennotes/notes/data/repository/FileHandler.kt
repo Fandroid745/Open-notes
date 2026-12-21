@@ -24,6 +24,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
@@ -32,7 +33,14 @@ import java.io.IOException
 import java.io.InputStreamReader
 
 interface FileHandler {
-    suspend fun readTextFromUri(uriString: String): String
+    suspend fun readTextFromUri(
+        uriString: String,
+        maxChars: Int = Int.MAX_VALUE,
+    ): String
+
+    suspend fun getDisplayName(uriString: String): String?
+
+    suspend fun getMimeType(uriString: String): String?
 
     suspend fun saveToFile(
         filename: String,
@@ -55,17 +63,54 @@ interface FileHandler {
     suspend fun exportBackupToZip(
         uriString: String,
         notesJson: String,
+        imageNames: Set<String> = emptySet(),
     ): Boolean
 }
 
 class AndroidFileHandler(
     private val application: Application,
 ) : FileHandler {
-    override suspend fun readTextFromUri(uriString: String): String =
+    override suspend fun readTextFromUri(
+        uriString: String,
+        maxChars: Int,
+    ): String =
         withContext(Dispatchers.IO) {
             application.contentResolver.openInputStream(Uri.parse(uriString))?.use { inputStream ->
-                BufferedReader(InputStreamReader(inputStream)).readText()
+                BufferedReader(InputStreamReader(inputStream)).use { reader ->
+                    val text = StringBuilder()
+                    val buffer = CharArray(8 * 1024)
+                    while (true) {
+                        val read = reader.read(buffer)
+                        if (read < 0) break
+                        text.append(buffer, 0, read)
+                        if (text.length > maxChars) {
+                            throw IOException("File is too large")
+                        }
+                    }
+                    text.toString().removePrefix("\uFEFF")
+                }
             } ?: throw IOException("Could not read from URI")
+        }
+
+    override suspend fun getDisplayName(uriString: String): String? =
+        withContext(Dispatchers.IO) {
+            val uri = Uri.parse(uriString)
+            val queriedName =
+                runCatching {
+                    application.contentResolver
+                        .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { cursor ->
+                            if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getString(0) else null
+                        }
+                }.getOrNull()
+
+            // A content URI's last path segment is usually an opaque id, not a file name.
+            queriedName ?: uri.lastPathSegment?.takeIf { uri.scheme == "file" }
+        }
+
+    override suspend fun getMimeType(uriString: String): String? =
+        withContext(Dispatchers.IO) {
+            runCatching { application.contentResolver.getType(Uri.parse(uriString)) }.getOrNull()
         }
 
     override suspend fun saveToFile(
@@ -187,6 +232,7 @@ class AndroidFileHandler(
     override suspend fun exportBackupToZip(
         uriString: String,
         notesJson: String,
+        imageNames: Set<String>,
     ): Boolean =
         withContext(Dispatchers.IO) {
             try {
@@ -201,7 +247,7 @@ class AndroidFileHandler(
                         val imagesDir = File(application.filesDir, "images")
                         if (imagesDir.exists() && imagesDir.isDirectory) {
                             imagesDir.listFiles()?.forEach { file ->
-                                if (file.isFile) {
+                                if (file.isFile && file.name in imageNames) {
                                     zos.putNextEntry(java.util.zip.ZipEntry("images/${file.name}"))
                                     file.inputStream().use { input ->
                                         input.copyTo(zos)

@@ -52,13 +52,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.opennotes.R
 import com.opennotes.notes.domain.model.Note
 import com.opennotes.notes.presentation.notes.components.NoteItem
+import com.opennotes.notes.presentation.util.NOTE_SAVED_RESULT
 import com.opennotes.notes.presentation.util.Screen
 import com.opennotes.settings.domain.model.NotesLayout
 import com.opennotes.settings.presentation.SettingsViewModel
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,9 +74,44 @@ fun NotesScreen(
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     val notesPendingDeleteState = remember { mutableStateOf<Set<Note>?>(null) }
     var showSortSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.events.collectLatest { event ->
+            when (event) {
+                is NotesViewModel.NotesUiEvent.NotesMovedToTrash -> {
+                    val result =
+                        snackbarHostState.showSnackbar(
+                            message =
+                                if (event.count == 1) {
+                                    context.getString(R.string.note_deleted_msg)
+                                } else {
+                                    context.getString(R.string.notes_deleted_msg, event.count)
+                                },
+                            actionLabel = context.getString(R.string.undo_label),
+                            duration = SnackbarDuration.Short,
+                        )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        viewModel.onEvent(NotesEvent.RestoreNotes(event.noteIds))
+                    }
+                }
+
+                is NotesViewModel.NotesUiEvent.ShowMessage -> {
+                    snackbarHostState.showSnackbar(context.getString(event.messageResId))
+                }
+            }
+        }
+    }
+
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    LaunchedEffect(currentBackStackEntry) {
+        val savedStateHandle = currentBackStackEntry?.savedStateHandle ?: return@LaunchedEffect
+        if (savedStateHandle.get<Boolean>(NOTE_SAVED_RESULT) == true) {
+            savedStateHandle[NOTE_SAVED_RESULT] = false
+            snackbarHostState.showSnackbar(context.getString(R.string.note_saved_msg))
+        }
+    }
 
     BackHandler(enabled = state.selectedNotes.isNotEmpty()) {
         viewModel.onEvent(NotesEvent.ClearSelection)
@@ -104,22 +141,9 @@ fun NotesScreen(
                     onClick = {
                         notesPendingDeleteState.value = null
                         viewModel.onEvent(NotesEvent.DeleteSelectedNotes)
-                        scope.launch {
-                            val result =
-                                snackbarHostState.showSnackbar(
-                                    message = if (notesToDelete.size == 1) context.getString(R.string.note_deleted_msg) else context.getString(R.string.notes_deleted_msg, notesToDelete.size),
-                                    actionLabel = context.getString(R.string.undo_label),
-                                    duration = SnackbarDuration.Short,
-                                )
-                            if (result == SnackbarResult.ActionPerformed) {
-                                // Note: Undo currently only restores one note.
-                                // Implementing multi-restore would require a new event.
-                                viewModel.onEvent(NotesEvent.RestoreNote)
-                            }
-                        }
                     },
                 ) {
-                    Text(stringResource(R.string.delete))
+                    Text(stringResource(R.string.move_to_trash))
                 }
             },
             dismissButton = {

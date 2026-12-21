@@ -18,6 +18,8 @@
 
 package com.opennotes.notes.presentation.util
 
+const val NOTE_SAVED_RESULT = "note_saved"
+
 sealed class Screen(
     val route: String,
 ) {
@@ -36,4 +38,6 @@ sealed class Screen(
     object PrivacySettingsScreen : Screen("privacy_screen")
 
     object BackupScreen : Screen("backup_screen")
+
+    object TrashScreen : Screen("trash_screen")
 }

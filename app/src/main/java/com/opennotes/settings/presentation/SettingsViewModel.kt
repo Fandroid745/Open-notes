@@ -24,10 +24,13 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.opennotes.R
+import com.opennotes.notes.data.repository.FileHandler
 import com.opennotes.notes.domain.model.AppIcon
+import com.opennotes.notes.domain.model.AppName
 import com.opennotes.notes.domain.usecase.NoteUseCases
 import com.opennotes.notes.domain.util.ExportResult
 import com.opennotes.notes.domain.util.ImportResult
+import com.opennotes.notes.domain.util.TextImportResult
 import com.opennotes.settings.data.repository.DataStoreRepository
 import com.opennotes.settings.domain.model.NotesLayout
 import com.opennotes.settings.domain.model.Settings
@@ -54,6 +57,7 @@ class SettingsViewModel
     constructor(
         private val noteUseCases: NoteUseCases,
         private val dataStoreRepository: DataStoreRepository,
+        private val fileHandler: FileHandler,
     ) : ViewModel() {
         val settings: StateFlow<Settings> =
             dataStoreRepository
@@ -76,6 +80,12 @@ class SettingsViewModel
         fun setAppIcon(icon: AppIcon) {
             viewModelScope.launch {
                 dataStoreRepository.saveSettings(settings.value.copy(appIcon = icon))
+            }
+        }
+
+        fun setAppName(name: AppName) {
+            viewModelScope.launch {
+                dataStoreRepository.saveSettings(settings.value.copy(appName = name))
             }
         }
 
@@ -208,19 +218,46 @@ class SettingsViewModel
                         _uiEvent.send(
                             UiEvent.ShowSnackbar(messageResId = R.string.notes_exported_msg),
                         )
-                    is ExportResult.Error -> _uiEvent.send(UiEvent.ShowSnackbar(message = result.message))
+                    is ExportResult.Error ->
+                        _uiEvent.send(UiEvent.ShowSnackbar(messageResId = result.messageResId))
                 }
             }
         }
 
         fun onImportClick(fileUri: Uri) {
             viewModelScope.launch(Dispatchers.IO) {
-                when (val result = noteUseCases.importNotes(fileUri.toString())) {
-                    is ImportResult.Success ->
-                        _uiEvent.send(UiEvent.ShowSnackbar(messageResId = R.string.notes_imported_msg))
-                    is ImportResult.Error ->
-                        _uiEvent.send(UiEvent.ShowSnackbar(message = result.message))
+                val uriString = fileUri.toString()
+                val mimeType = fileHandler.getMimeType(uriString)
+                val displayName = fileHandler.getDisplayName(uriString)
+
+                if (isBackupFile(mimeType, displayName)) {
+                    when (val result = noteUseCases.importNotes(uriString)) {
+                        is ImportResult.Success ->
+                            _uiEvent.send(UiEvent.ShowSnackbar(messageResId = R.string.notes_imported_msg))
+                        is ImportResult.Error ->
+                            _uiEvent.send(UiEvent.ShowSnackbar(messageResId = result.messageResId))
+                    }
+                } else {
+                    when (val result = noteUseCases.importTextNote(uriString)) {
+                        is TextImportResult.Success ->
+                            _uiEvent.send(UiEvent.ShowSnackbar(messageResId = R.string.note_imported_msg))
+                        is TextImportResult.Error ->
+                            _uiEvent.send(UiEvent.ShowSnackbar(messageResId = result.messageResId))
+                    }
                 }
             }
+        }
+
+        private fun isBackupFile(
+            mimeType: String?,
+            displayName: String?,
+        ): Boolean {
+            val normalizedMimeType = mimeType?.lowercase()
+            val normalizedName = displayName?.lowercase().orEmpty()
+            return normalizedMimeType == "application/zip" ||
+                normalizedMimeType == "application/x-zip-compressed" ||
+                normalizedMimeType == "application/json" ||
+                normalizedName.endsWith(".zip") ||
+                normalizedName.endsWith(".json")
         }
     }

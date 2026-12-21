@@ -52,7 +52,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.opennotes.R
@@ -111,7 +110,6 @@ fun BackupScreen(
                         style =
                             MaterialTheme.typography.headlineLarge.copy(
                                 fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 0.15.sp,
                             ),
                     )
                 },
@@ -157,7 +155,18 @@ fun BackupScreen(
                     title = stringResource(R.string.import_notes_title),
                     subtitle = stringResource(R.string.import_notes_subtitle),
                     icon = Icons.Default.CloudDownload,
-                    onClick = { filePickerLauncher.launch(arrayOf("application/json", "application/zip", "application/x-zip-compressed")) },
+                    onClick = {
+                        filePickerLauncher.launch(
+                            arrayOf(
+                                "application/json",
+                                "application/zip",
+                                "application/x-zip-compressed",
+                                "text/plain",
+                                "text/markdown",
+                                "text/x-markdown",
+                            ),
+                        )
+                    },
                     isLast = true,
                     trailing = {},
                 )

@@ -19,7 +19,6 @@
 package com.opennotes.notes.data.datasource
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -27,21 +26,111 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NoteDao {
-    @Query(value = "SELECT * FROM Note")
+    @Query(value = "SELECT * FROM Note WHERE deletedAt IS NULL")
     fun getNotes(): Flow<List<NoteEntity>>
 
-    @Query(value = "SELECT * FROM Note WHERE id=:id")
+    @Query(value = "SELECT * FROM Note WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC")
+    fun getTrashedNotes(): Flow<List<NoteEntity>>
+
+    @Query(value = "SELECT * FROM Note WHERE id = :id AND deletedAt IS NULL")
     suspend fun getNoteById(id: Int): NoteEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertNote(note: NoteEntity): Long
 
-    @Delete
-    suspend fun deleteNote(note: NoteEntity)
+    @Query(
+        value =
+            """
+            UPDATE Note
+            SET title = :title,
+                content = :content,
+                color = :color,
+                updatedAt = :updatedAt,
+                isPinned = :isPinned,
+                reminderTime = :reminderTime,
+                repeatInterval = :repeatInterval,
+                repeatUnit = :repeatUnit
+            WHERE id = :id AND deletedAt IS NULL
+            """,
+    )
+    suspend fun updateActiveNote(
+        id: Int,
+        title: String,
+        content: String,
+        color: Int,
+        updatedAt: Long,
+        isPinned: Boolean,
+        reminderTime: Long?,
+        repeatInterval: Long?,
+        repeatUnit: String?,
+    ): Int
 
-    @Query("SELECT * FROM Note WHERE title LIKE '%' || :query || '%' OR content LIKE '%' || :query || '%'")
+    @Query(
+        value =
+            """
+            UPDATE Note
+            SET title = :title,
+                content = :content,
+                color = :color,
+                updatedAt = :updatedAt,
+                isPinned = :isPinned
+            WHERE id = :id AND deletedAt IS NULL
+            """,
+    )
+    suspend fun updateActiveNoteContent(
+        id: Int,
+        title: String,
+        content: String,
+        color: Int,
+        updatedAt: Long,
+        isPinned: Boolean,
+    ): Int
+
+    @Query(value = "UPDATE Note SET isPinned = :isPinned WHERE id IN (:ids) AND deletedAt IS NULL")
+    suspend fun updatePinned(
+        ids: List<Int>,
+        isPinned: Boolean,
+    ): Int
+
+    @Query(
+        value =
+            """
+            UPDATE Note
+            SET reminderTime = :reminderTime,
+                repeatInterval = :repeatInterval,
+                repeatUnit = :repeatUnit
+            WHERE id = :id AND deletedAt IS NULL AND reminderTime = :expectedReminderTime
+            """,
+    )
+    suspend fun updateActiveReminder(
+        id: Int,
+        expectedReminderTime: Long,
+        reminderTime: Long?,
+        repeatInterval: Long?,
+        repeatUnit: String?,
+    ): Int
+
+    @Query(value = "UPDATE Note SET deletedAt = :deletedAt WHERE id IN (:ids) AND deletedAt IS NULL")
+    suspend fun moveNotesToTrash(
+        ids: List<Int>,
+        deletedAt: Long,
+    ): Int
+
+    @Query(value = "UPDATE Note SET deletedAt = NULL WHERE id IN (:ids) AND deletedAt IS NOT NULL")
+    suspend fun restoreNotes(ids: List<Int>): Int
+
+    @Query(value = "DELETE FROM Note WHERE id IN (:ids) AND deletedAt IS NOT NULL")
+    suspend fun deleteNotesPermanently(ids: List<Int>): Int
+
+    @Query(value = "DELETE FROM Note WHERE deletedAt IS NOT NULL")
+    suspend fun emptyTrash(): Int
+
+    @Query(
+        value =
+            "SELECT * FROM Note WHERE deletedAt IS NULL AND (title LIKE '%' || :query || '%' OR content LIKE '%' || :query || '%')",
+    )
     fun searchNotes(query: String): Flow<List<NoteEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertAll(notes: List<NoteEntity>)
 }

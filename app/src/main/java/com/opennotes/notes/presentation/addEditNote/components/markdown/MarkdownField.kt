@@ -27,21 +27,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.opennotes.R
 import com.opennotes.notes.presentation.addEditNote.components.TransParentHintTextField
 
 @Composable
 fun MarkdownField(
-    titleText: String,
+    titleTextFieldValue: TextFieldValue,
     contentTextFieldValue: TextFieldValue,
     contentColor: Color,
     isPreviewMode: Boolean,
@@ -49,10 +55,11 @@ fun MarkdownField(
     interactionSource: MutableInteractionSource,
     contentFocusRequester: FocusRequester,
     titleFocusRequester: FocusRequester,
-    onTitleChange: (String) -> Unit,
+    onTitleChange: (TextFieldValue) -> Unit,
     onTitleFocusChange: (FocusState) -> Unit,
     onContentChange: (TextFieldValue) -> Unit,
     onContentFocusChange: (FocusState) -> Unit,
+    onContentTap: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (isPreviewMode) {
@@ -64,7 +71,7 @@ fun MarkdownField(
         ) {
             MarkdownText(
                 radius = 8,
-                markdown = titleText.ifBlank { stringResource(R.string.no_title_msg) },
+                markdown = titleTextFieldValue.text.ifBlank { stringResource(R.string.no_title_msg) },
                 isPreview = false,
                 isReadOnly = true,
                 isEnabled = markdownEnabled,
@@ -93,13 +100,27 @@ fun MarkdownField(
             )
         }
     } else {
+        val noteKeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+        val checklistTransformation =
+            remember(markdownEnabled, contentColor) {
+                if (markdownEnabled) {
+                    ChecklistVisualTransformation(uncheckedColor = contentColor)
+                } else {
+                    VisualTransformation.None
+                }
+            }
         Column(modifier = modifier) {
             TransParentHintTextField(
-                text = titleText,
+                textFieldValue = titleTextFieldValue,
                 hint = stringResource(R.string.enter_title_hint),
                 onValueChange = onTitleChange,
                 onFocusChange = onTitleFocusChange,
                 singleLine = true,
+                keyboardOptions = noteKeyboardOptions.copy(imeAction = ImeAction.Next),
+                keyboardActions =
+                    KeyboardActions(
+                        onNext = { contentFocusRequester.requestFocus() },
+                    ),
                 textStyle = MaterialTheme.typography.headlineSmall.copy(color = contentColor),
                 focusRequester = titleFocusRequester,
                 modifier = Modifier.fillMaxWidth(),
@@ -122,6 +143,9 @@ fun MarkdownField(
                     onFocusChange = onContentFocusChange,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor),
                     singleLine = false,
+                    keyboardOptions = noteKeyboardOptions,
+                    visualTransformation = checklistTransformation,
+                    onSingleTap = if (markdownEnabled) onContentTap else null,
                     focusRequester = contentFocusRequester,
                     modifier =
                         Modifier
