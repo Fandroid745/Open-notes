@@ -1,5 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <!-- General / App Identity -->
     <string name="app_name">Open Notes</string>
     <string name="new_note">Nowa notatka</string>
@@ -11,7 +11,6 @@
     <string name="save">Zapisz</string>
     <string name="switch_on">Wł.</string>
     <string name="switch_off">Wył.</string>
-
     <!-- Authentication & Privacy -->
     <string name="unlock_title">Odblokuj OpenNotes</string>
     <string name="unlock_subtitle">Potwierdź swoją tożsamość, aby uzyskać dostęp do notatek</string>
@@ -28,7 +27,6 @@
     <string name="biometric_lock_enabled">Blokada biometryczna została włączona</string>
     <string name="biometric_lock_disabled">Blokada biometryczna została wyłączona</string>
     <string name="biometric_auth_failed">Uwierzytelnianie biometryczne zostało anulowane lub nie powiodło się</string>
-
     <!-- Notes List -->
     <string name="sort_by">Sortuj według</string>
     <string name="sort_newest_first">Od najnowszych</string>
@@ -42,11 +40,10 @@
     <string name="undo_label">Cofnij</string>
     <string name="note_deleted_msg">Notatka została usunięta</string>
     <string name="notes_deleted_msg">Usunięto notatki: %1$d</string>
-    <string name="delete_note_title">Usuń notatkę</string>
-    <string name="delete_notes_title">Usuń notatki: %1$d</string>
-    <string name="delete_note_confirm">Czy na pewno chcesz usunąć tę notatkę?</string>
-    <string name="delete_notes_confirm">Czy na pewno chcesz usunąć te notatki?</string>
-
+    <string name="delete_note_title">Przenieść notatkę do kosza?</string>
+    <string name="delete_notes_title">Przenieść notatki (%1$d) do kosza?</string>
+    <string name="delete_note_confirm">Tę notatkę można później przywrócić z kosza.</string>
+    <string name="delete_notes_confirm">Te notatki można później przywrócić z kosza.</string>
     <!-- Note Editor -->
     <string name="note_info">Informacje o notatce</string>
     <string name="share_note">Udostępnij notatkę</string>
@@ -60,7 +57,6 @@
     <string name="created_label">Utworzono: %1$s</string>
     <string name="words_label">Słowa: %1$s</string>
     <string name="characters_label">Znaki: %1$s</string>
-
     <!-- Reminders & Dates -->
     <string name="select_time">Wybierz godzinę</string>
     <string name="custom_repeat_title">Własne powtarzanie</string>
@@ -86,7 +82,6 @@
     <string name="unit_months">miesięcy</string>
     <string name="unit_years">lat</string>
     <string name="every">Co</string>
-
     <!-- Settings -->
     <string name="app_icon_change_title">Zmienić ikonę aplikacji?</string>
     <string name="app_icon_change_message">Zmiana ikony wymaga ponownego uruchomienia aplikacji. Twój ekran główny może się na chwilę odświeżyć. Czy chcesz kontynuować?</string>
@@ -127,7 +122,7 @@
     <string name="color_label">Kolor</string>
     <string name="theme_title">Motyw</string>
     <string name="app_icon_color_title">Kolor ikony aplikacji</string>
-    <string name="theme_system">Domyślny systemu</string>
+    <string name="theme_system">Systemowy</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
     <string name="custom_color">Własny</string>
@@ -140,15 +135,12 @@
     <string name="language_es">Hiszpański</string>
     <string name="language_fr">Francuski</string>
     <string name="language_pl">Polski</string>
-
     <!-- Widgets -->
     <string name="widget_tap_to_select">Dotknij, aby wybrać notatkę</string>
     <string name="widget_select_a_note">Wybierz notatkę</string>
     <string name="widget_no_notes_found">Nie znaleziono notatek</string>
     <string name="widget_no_content">Brak treści</string>
     <string name="add_note_label">Dodaj notatkę</string>
-
-
     <!-- Support & License -->
     <string name="support_github_sponsors">Wesprzyj mnie przez GitHub Sponsors</string>
     <string name="support_github_description">Miesięczne lub jednorazowe bezpośrednie wsparcie rozwoju aplikacji</string>
@@ -156,7 +148,6 @@
     <string name="help_translate_description">Przetłumacz Open Notes na swój język</string>
     <string name="license_label">Licencja</string>
     <string name="license_gpl">Licencja GPL-3.0</string>
-
     <!-- Error Messages -->
     <string name="error_file_is_empty">Plik jest pusty</string>
     <string name="error_invalid_json">Nieprawidłowy format JSON</string>
@@ -167,7 +158,6 @@
     <string name="invalid_hex_code">Nieprawidłowy kod HEX</string>
     <string name="error_save_note">Nie udało się zapisać notatki</string>
     <string name="error_insert_image">Nie udało się wstawić obrazu</string>
-
     <!-- Accessibility Descriptions -->
     <string name="back_desc">Wstecz</string>
     <string name="go_back_desc">Wróć</string>
@@ -193,5 +183,50 @@
     <string name="clock_mode_desc">Przełącz na zegar</string>
     <string name="navigate_desc">Nawigacja</string>
     <string name="github_content_desc">GitHub</string>
-
+    <string name="app_name_notes">Notes</string>
+    <string name="app_name_notepad">Notatnik</string>
+    <string name="move_to_trash">Przenieś do kosza</string>
+    <string name="trash_title">Kosz</string>
+    <string name="trash_empty_title">Kosz jest pusty</string>
+    <string name="trash_empty_subtitle">Usunięte notatki pojawią się tutaj</string>
+    <string name="deleted_on">Usunięto %1$s</string>
+    <string name="restore">Przywróć</string>
+    <string name="delete_forever">Usuń na zawsze</string>
+    <string name="delete_forever_title">Usunąć na zawsze?</string>
+    <string name="delete_forever_confirm">Ta notatka zostanie trwale usunięta. Tej operacji nie można cofnąć.</string>
+    <string name="empty_trash">Opróżnij kosz</string>
+    <string name="empty_trash_title">Opróżnić kosz?</string>
+    <string name="empty_trash_confirm">Wszystkie notatki w koszu zostaną trwale usunięte. Tej operacji nie można cofnąć.</string>
+    <string name="note_restored_msg">Przywrócono notatkę</string>
+    <string name="note_deleted_forever_msg">Notatka została trwale usunięta</string>
+    <string name="trash_emptied_msg">Opróżniono kosz</string>
+    <string name="trash_operation_failed">Nie udało się wykonać operacji</string>
+    <string name="note_saved_msg">Zapisano notatkę</string>
+    <string name="redo_label">Ponów</string>
+    <string name="unsaved_changes_title">Zapisać zmiany?</string>
+    <string name="unsaved_changes_message">W tej notatce wprowadzono zmiany, które nie zostały jeszcze zapisane.</string>
+    <string name="discard_changes">Odrzuć</string>
+    <string name="app_name_change_title">Zmienić nazwę aplikacji?</string>
+    <string name="app_name_change_message">Zmiana nazwy aplikacji wymaga jej ponownego uruchomienia. Ekran główny może na chwilę się odświeżyć. Czy chcesz kontynuować?</string>
+    <string name="app_name_apply">Zmień</string>
+    <string name="settings_trash_title">Kosz</string>
+    <string name="settings_trash_subtitle">Przywracaj lub trwale usuwaj notatki</string>
+    <string name="note_imported_msg">Notatka zaimportowana</string>
+    <string name="app_name_title">Nazwa aplikacji</string>
+    <string name="error_could_not_read_file">Nie udało się odczytać pliku</string>
+    <string name="error_not_text_file">To nie jest plik tekstowy</string>
+    <string name="error_text_too_large">Tekst jest za długi</string>
+    <string name="error_nothing_to_import">Brak elementów do zaimportowania</string>
+    <string name="error_could_not_save_note">Nie udało się zapisać notatki</string>
+    <string name="error_failed_import_notes">Nie udało się zaimportować notatek</string>
+    <string name="error_no_notes_to_export">Brak notatek do wyeksportowania</string>
+    <string name="error_could_not_save_export">Nie udało się zapisać pliku w wybranej lokalizacji</string>
+    <string name="error_failed_export_notes">Nie udało się wyeksportować notatek</string>
+    <string name="copy_image">Kopiuj obraz</string>
+    <string name="share_image">Udostępnij obraz</string>
+    <string name="image_copied">Skopiowano obraz</string>
+    <string name="image_copy_failed">Nie udało się skopiować obrazu</string>
+    <string name="image_share_failed">Nie udało się udostępnić obrazu</string>
+    <string name="image_missing">Nie znaleziono obrazu</string>
+    <string name="close_desc">Zamknij</string>
 </resources>
