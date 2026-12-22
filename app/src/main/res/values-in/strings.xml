@@ -1,3 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name_notes">Catatan</string>
+    <string name="app_name_notepad">Notepad</string>
+    <string name="new_note">Catatan Baru</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Batalkan</string>
+    <string name="delete">Hapus</string>
+    <string name="move_to_trash">Pindahkan ke sampah</string>
+    <string name="remove">Hapus</string>
+    <string name="change">Ubah</string>
+    <string name="save">Simpan</string>
+    <string name="switch_on">Nyala</string>
+    <string name="switch_off">Mati</string>
+    <string name="unlock_title">Buka OpenNotes</string>
+    <string name="unlock_subtitle">Konfirmasikan identitasmu untuk mengakses catatan</string>
+    <string name="biometric_enable_title">Aktifkan kunci biometrik</string>
+    <string name="biometric_disable_title">Nonaktifkan kunci biometrik</string>
+    <string name="biometric_enable_subtitle">Konfirmasikan identitasmu untuk mengaktifkan kunci aplikasi</string>
+    <string name="biometric_disable_subtitle">Konfirmasikan identitasmu untuk menonaktifkan kunci aplikasi</string>
+    <string name="privacy_title">Privasi dan Keamanan</string>
+    <string name="biometric_lock_title">Kunci Biometrik</string>
+    <string name="biometric_lock_subtitle_enabled">Sidik jari diperlukan ketika diaktifkan</string>
+    <string name="biometric_lock_subtitle_disabled">Perlu sidik jari untuk membuka aplikasi</string>
+    <string name="secure_screen_title">Layar Aman</string>
+    <string name="secure_screen_subtitle">Sembunyikan konten di bagian “Terbaru” dan blokir tangkapan layar</string>
+    <string name="biometric_lock_enabled">Kunci biometrik diaktifkan</string>
+    <string name="biometric_lock_disabled">Kunci biometrik dinonaktifkan</string>
+    <string name="biometric_auth_failed">Otentikasi biometrik dibatalkan atau gagal</string>
+    <string name="sort_by">Urutkan berdasar</string>
+    <string name="sort_newest_first">Terbaru diawal</string>
+    <string name="sort_oldest_first">Terlama diawal</string>
+    <string name="sort_title_az">Judul A-Z</string>
+    <string name="sort_title_za">Judul Z-A</string>
+    <string name="search_notes">Cari Catatan</string>
+    <string name="notes_layout_toggle">Tata letak toggle</string>
+    <string name="pinned_header">TANDAI</string>
+    <string name="others_header">LAINNYA</string>
+    <string name="undo_label">Batal</string>
+    <string name="note_deleted_msg">Pindahkan Catatan ke tempat sampah</string>
+    <string name="notes_deleted_msg">%1$d pindahkan catatan ke tempat sampah</string>
 </resources>
