@@ -23,4 +23,9 @@
         path="."
         />
 
+    <files-path
+        name="note_images"
+        path="images/"
+        />
+
 </paths>

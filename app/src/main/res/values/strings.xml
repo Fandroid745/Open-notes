@@ -20,10 +20,13 @@
 
     <!-- General / App Identity -->
     <string name="app_name">Open Notes</string>
+    <string name="app_name_notes">Notes</string>
+    <string name="app_name_notepad">Notepad</string>
     <string name="new_note">New Note</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
+    <string name="move_to_trash">Move to trash</string>
     <string name="remove">Remove</string>
     <string name="change">Change</string>
     <string name="save">Save</string>
@@ -58,14 +61,36 @@
     <string name="pinned_header">PINNED</string>
     <string name="others_header">OTHERS</string>
     <string name="undo_label">Undo</string>
-    <string name="note_deleted_msg">Note deleted</string>
-    <string name="notes_deleted_msg">%1$d notes deleted</string>
-    <string name="delete_note_title">Delete note</string>
-    <string name="delete_notes_title">Delete %1$d notes</string>
-    <string name="delete_note_confirm">Are you sure you want to delete this note?</string>
-    <string name="delete_notes_confirm">Are you sure you want to delete these notes?</string>
+    <string name="note_deleted_msg">Note moved to trash</string>
+    <string name="notes_deleted_msg">%1$d notes moved to trash</string>
+    <string name="delete_note_title">Move note to trash?</string>
+    <string name="delete_notes_title">Move %1$d notes to trash?</string>
+    <string name="delete_note_confirm">This note can be restored later from Trash.</string>
+    <string name="delete_notes_confirm">These notes can be restored later from Trash.</string>
+
+    <!-- Trash -->
+    <string name="trash_title">Trash</string>
+    <string name="trash_empty_title">Trash is empty</string>
+    <string name="trash_empty_subtitle">Deleted notes will appear here</string>
+    <string name="deleted_on">Deleted %1$s</string>
+    <string name="restore">Restore</string>
+    <string name="delete_forever">Delete forever</string>
+    <string name="delete_forever_title">Delete forever?</string>
+    <string name="delete_forever_confirm">This note will be permanently deleted. This cannot be undone.</string>
+    <string name="empty_trash">Empty trash</string>
+    <string name="empty_trash_title">Empty trash?</string>
+    <string name="empty_trash_confirm">All notes in Trash will be permanently deleted. This cannot be undone.</string>
+    <string name="note_restored_msg">Note restored</string>
+    <string name="note_deleted_forever_msg">Note permanently deleted</string>
+    <string name="trash_emptied_msg">Trash emptied</string>
+    <string name="trash_operation_failed">Couldn\'t complete operation</string>
 
     <!-- Note Editor -->
+    <string name="note_saved_msg">Note saved</string>
+    <string name="redo_label">Redo</string>
+    <string name="unsaved_changes_title">Save changes?</string>
+    <string name="unsaved_changes_message">This note has changes that haven\'t been saved yet.</string>
+    <string name="discard_changes">Discard</string>
     <string name="note_info">Note info</string>
     <string name="share_note">Share note</string>
     <string name="enter_title_hint">Enter title ....</string>
@@ -110,9 +135,14 @@
     <string name="app_icon_change_message">Changing the app icon requires the app to restart. Your home screen may momentarily refresh. Do you wish to proceed?</string>
     <string name="app_icon_restart">Restart</string>
     <string name="app_icon_cancel">Cancel</string>
+    <string name="app_name_change_title">Change App Name?</string>
+    <string name="app_name_change_message">Changing the app name requires the app to restart. Your home screen may momentarily refresh. Do you wish to proceed?</string>
+    <string name="app_name_apply">Change</string>
     <string name="settings_title">Settings</string>
     <string name="settings_backup_restore_title">Backup and Restore</string>
     <string name="settings_backup_restore_subtitle">Export and import your notes</string>
+    <string name="settings_trash_title">Trash</string>
+    <string name="settings_trash_subtitle">Restore or permanently delete notes</string>
     <string name="settings_appearance_title">Appearance</string>
     <string name="settings_appearance_subtitle">Theme, Color scheme, Black Theme</string>
     <string name="settings_behavior_title">Behavior</string>
@@ -136,15 +166,17 @@
     <string name="export_notes_title">Export Notes</string>
     <string name="export_notes_subtitle">Save your notes to a ZIP archive</string>
     <string name="import_notes_title">Import Notes</string>
-    <string name="import_notes_subtitle">Load notes from a JSON or ZIP backup</string>
+    <string name="import_notes_subtitle">Load notes from a JSON/ZIP backup or a text/Markdown file</string>
     <string name="notes_exported_msg">Notes exported successfully</string>
     <string name="notes_imported_msg">Notes imported</string>
+    <string name="note_imported_msg">Note imported</string>
     <string name="about_title">About</string>
     <string name="color_scheme_title">Color Scheme</string>
     <string name="dynamic_label">Dynamic</string>
     <string name="color_label">Color</string>
     <string name="theme_title">Theme</string>
     <string name="app_icon_color_title">App Icon Color</string>
+    <string name="app_name_title">App Name</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -183,6 +215,15 @@
     <string name="invalid_hex_code">Invalid hex code</string>
     <string name="error_save_note">Couldn\'t save note</string>
     <string name="error_insert_image">Failed to insert image</string>
+    <string name="error_could_not_read_file">Could not read the file</string>
+    <string name="error_not_text_file">Not a text file</string>
+    <string name="error_text_too_large">Text is too large</string>
+    <string name="error_nothing_to_import">Nothing to import</string>
+    <string name="error_could_not_save_note">Could not save the note</string>
+    <string name="error_failed_import_notes">Failed to import notes</string>
+    <string name="error_no_notes_to_export">No notes to export</string>
+    <string name="error_could_not_save_export">Could not save the file to the selected location</string>
+    <string name="error_failed_export_notes">Failed to export notes</string>
 
     <!-- Accessibility Descriptions -->
     <string name="back_desc">Back</string>
@@ -200,6 +241,13 @@
     <string name="set_reminder_desc">Set reminder</string>
     <string name="change_color_desc">Change color</string>
     <string name="add_image_desc">Add image</string>
+    <string name="copy_image">Copy image</string>
+    <string name="share_image">Share image</string>
+    <string name="image_copied">Image copied</string>
+    <string name="image_copy_failed">Could not copy image</string>
+    <string name="image_share_failed">Could not share image</string>
+    <string name="image_missing">Image not found</string>
+    <string name="close_desc">Close</string>
     <string name="format_text_desc">Format text</string>
     <string name="more_options_desc">More options</string>
     <string name="note_image_desc">Note Image</string>

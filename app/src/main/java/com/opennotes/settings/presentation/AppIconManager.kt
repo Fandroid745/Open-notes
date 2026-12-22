@@ -22,27 +22,44 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import com.opennotes.notes.domain.model.AppIcon
+import com.opennotes.notes.domain.model.AppName
+import com.opennotes.notes.domain.model.launcherAliasComponentClass
 
 object AppIconManager {
-    fun setAppIcon(
+    fun setLauncherAppearance(
         context: Context,
         activeIcon: AppIcon,
+        activeName: AppName,
     ) {
         val packageManager = context.packageManager
+        val activeComponent =
+            ComponentName(context, launcherAliasComponentClass(activeIcon, activeName))
 
-        AppIcon.values().forEach { icon ->
-            val state =
-                if (icon == activeIcon) {
-                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                } else {
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                }
+        // Enable the selected alias first so there is never a moment with no launcher entry.
+        packageManager.setComponentEnabledSetting(
+            activeComponent,
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP,
+        )
 
-            packageManager.setComponentEnabledSetting(
-                ComponentName(context, icon.componentClass),
-                state,
-                PackageManager.DONT_KILL_APP,
-            )
+        for (icon in AppIcon.entries) {
+            for (name in AppName.entries) {
+                if (icon == activeIcon && name == activeName) continue
+                packageManager.setComponentEnabledSetting(
+                    ComponentName(context, launcherAliasComponentClass(icon, name)),
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP,
+                )
+            }
         }
+
+        // Legacy alias from before the Default icon was renamed.
+        packageManager.setComponentEnabledSetting(
+            ComponentName(context, LEGACY_ORANGE_ALIAS),
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP,
+        )
     }
+
+    private const val LEGACY_ORANGE_ALIAS = "com.opennotes.featureNode.presentation.MainActivityOrange"
 }

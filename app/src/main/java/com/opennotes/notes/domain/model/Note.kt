@@ -19,6 +19,7 @@
 package com.opennotes.notes.domain.model
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class Note(
@@ -32,7 +33,11 @@ data class Note(
     val repeatInterval: Long? = null,
     val repeatUnit: String? = null,
     val id: Int? = null,
+    @Transient
+    val deletedAt: Long? = null,
 )
+
+const val DEFAULT_NOTE_COLOR: Int = 0xFFF5F5F5.toInt()
 
 class InvalidNoteException(
     message: String,

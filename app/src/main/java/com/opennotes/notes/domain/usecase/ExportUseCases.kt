@@ -18,11 +18,19 @@
 
 package com.opennotes.notes.domain.usecase
 
+import com.opennotes.R
 import com.opennotes.notes.data.repository.FileHandler
 import com.opennotes.notes.data.repository.JsonHandler
 import com.opennotes.notes.domain.repository.NoteRepository
 import com.opennotes.notes.domain.util.ExportResult
 import kotlinx.coroutines.flow.first
+
+private val IMAGE_REFERENCE = Regex("""!\(images/([^)\n]+)\)""")
+
+internal fun referencedImageNames(contents: List<String>): Set<String> =
+    contents
+        .flatMap { content -> IMAGE_REFERENCE.findAll(content).map { it.groupValues[1] } }
+        .toSet()
 
 class ExportUseCases(
     private val repository: NoteRepository,
@@ -37,21 +45,22 @@ class ExportUseCases(
                     .first()
 
             if (allNotes.isEmpty()) {
-                return ExportResult.Error("No notes to export")
+                return ExportResult.Error(R.string.error_no_notes_to_export)
             }
 
             val notesJson = jsonHandler.serializeNotes(allNotes)
+            val imageNames = referencedImageNames(allNotes.map { it.content })
 
-            val isSaved = fileHandler.exportBackupToZip(targetUriString, notesJson)
+            val isSaved = fileHandler.exportBackupToZip(targetUriString, notesJson, imageNames)
 
             if (!isSaved) {
-                return ExportResult.Error("Could not save the file to the selected location")
+                return ExportResult.Error(R.string.error_could_not_save_export)
             }
 
             ExportResult.Success(targetUriString)
         } catch (e: Exception) {
             e.printStackTrace()
-            ExportResult.Error("Failed to export notes: ${e.localizedMessage}")
+            ExportResult.Error(R.string.error_failed_export_notes)
         }
     }
 }

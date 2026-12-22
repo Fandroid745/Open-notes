@@ -29,7 +29,9 @@ sealed class NotesEvent {
         val note: Note,
     ) : NotesEvent()
 
-    object RestoreNote : NotesEvent()
+    data class RestoreNotes(
+        val noteIds: List<Int>,
+    ) : NotesEvent()
 
     data class SearchNote(
         val query: String,

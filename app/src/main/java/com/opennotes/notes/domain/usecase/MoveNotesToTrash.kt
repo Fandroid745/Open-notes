@@ -18,13 +18,14 @@
 
 package com.opennotes.notes.domain.usecase
 
-import com.opennotes.notes.domain.model.Note
 import com.opennotes.notes.domain.repository.NoteRepository
 
-class DeleteNote(
+class MoveNotesToTrash(
     private val repository: NoteRepository,
 ) {
-    suspend operator fun invoke(note: Note) {
-        repository.deleteNote(note)
-    }
+    suspend operator fun invoke(ids: List<Int>): Int =
+        repository.moveNotesToTrash(
+            ids = ids.distinct(),
+            deletedAt = System.currentTimeMillis(),
+        )
 }

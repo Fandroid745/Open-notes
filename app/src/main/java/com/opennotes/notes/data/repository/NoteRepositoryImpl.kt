@@ -30,17 +30,84 @@ class NoteRepositoryImpl(
 ) : NoteRepository {
     override fun getAllNotes(): Flow<List<Note>> = dao.getNotes().map { entities -> entities.map { it.toNote() } }
 
+    override fun getTrashedNotes(): Flow<List<Note>> = dao.getTrashedNotes().map { entities -> entities.map { it.toNote() } }
+
     override suspend fun getNoteById(id: Int): Note? = dao.getNoteById(id)?.toNote()
 
-    override suspend fun insertNote(note: Note): Int = dao.insertNote(note.toNoteEntity()).toInt()
+    override suspend fun insertNote(note: Note): Int = dao.insertNote(note.copy(id = null, deletedAt = null).toNoteEntity()).toInt()
 
-    override suspend fun deleteNote(note: Note) {
-        dao.deleteNote(note.toNoteEntity())
+    override suspend fun updateNote(note: Note): Boolean {
+        val id = note.id ?: return false
+        return dao.updateActiveNote(
+            id = id,
+            title = note.title,
+            content = note.content,
+            color = note.color,
+            updatedAt = note.updatedAt,
+            isPinned = note.isPinned,
+            reminderTime = note.reminderTime,
+            repeatInterval = note.repeatInterval,
+            repeatUnit = note.repeatUnit,
+        ) > 0
     }
+
+    override suspend fun updateNoteContent(note: Note): Boolean {
+        val id = note.id ?: return false
+        return dao.updateActiveNoteContent(
+            id = id,
+            title = note.title,
+            content = note.content,
+            color = note.color,
+            updatedAt = note.updatedAt,
+            isPinned = note.isPinned,
+        ) > 0
+    }
+
+    override suspend fun setPinned(
+        ids: List<Int>,
+        isPinned: Boolean,
+    ): Int {
+        if (ids.isEmpty()) return 0
+        return ids.distinct().chunked(SQLITE_BATCH_SIZE).sumOf { chunk -> dao.updatePinned(chunk, isPinned) }
+    }
+
+    override suspend fun updateReminder(
+        id: Int,
+        expectedReminderTime: Long,
+        reminderTime: Long?,
+        repeatInterval: Long?,
+        repeatUnit: String?,
+    ): Int = dao.updateActiveReminder(id, expectedReminderTime, reminderTime, repeatInterval, repeatUnit)
+
+    override suspend fun moveNotesToTrash(
+        ids: List<Int>,
+        deletedAt: Long,
+    ): Int {
+        if (ids.isEmpty()) return 0
+        return ids.distinct().chunked(SQLITE_BATCH_SIZE).sumOf { chunk -> dao.moveNotesToTrash(chunk, deletedAt) }
+    }
+
+    override suspend fun restoreNotes(ids: List<Int>): Int {
+        if (ids.isEmpty()) return 0
+        return ids.distinct().chunked(SQLITE_BATCH_SIZE).sumOf { chunk -> dao.restoreNotes(chunk) }
+    }
+
+    override suspend fun deleteNotesPermanently(ids: List<Int>): Int {
+        if (ids.isEmpty()) return 0
+        return ids.distinct().chunked(SQLITE_BATCH_SIZE).sumOf { chunk -> dao.deleteNotesPermanently(chunk) }
+    }
+
+    override suspend fun emptyTrash(): Int = dao.emptyTrash()
 
     override fun searchNotes(query: String): Flow<List<Note>> = dao.searchNotes(query).map { entities -> entities.map { it.toNote() } }
 
     override suspend fun insertNotes(notes: List<Note>) {
-        dao.insertAll(notes.map { it.toNoteEntity() })
+        if (notes.isEmpty()) return
+        dao.insertAll(notes.map { it.copy(id = null, deletedAt = null).toNoteEntity() })
+    }
+
+    private companion object {
+        // Stay well below the SQLite limit on bind variables per query.
+        const val SQLITE_BATCH_SIZE = 500
     }
 }
