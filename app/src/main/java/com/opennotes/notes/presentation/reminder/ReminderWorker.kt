@@ -95,15 +95,8 @@ class ReminderWorker
                     content = note.content.ifBlank { applicationContext.getString(R.string.reminder_notification_content) },
                 )
 
-                if (nextTime != null) {
-                    scheduleNextReminder(
-                        triggerTime = nextTime,
-                        noteId = noteId,
-                        title = note.title,
-                        content = note.content,
-                    )
-                }
-
+                // Commit the reminder update first. Scheduling the successor before this
+                // write can cancel this worker and lose the update.
                 val updatedRows =
                     if (isRepeating) {
                         noteUseCases.updateReminder(
@@ -126,6 +119,15 @@ class ReminderWorker
                 if (updatedRows == 0 || noteUseCases.getNote(noteId) == null) {
                     cancelNotification(noteId)
                     return Result.success()
+                }
+
+                if (nextTime != null) {
+                    scheduleNextReminder(
+                        triggerTime = nextTime,
+                        noteId = noteId,
+                        title = note.title,
+                        content = note.content,
+                    )
                 }
 
                 Result.success()
@@ -164,7 +166,7 @@ class ReminderWorker
 
             WorkManager.getInstance(applicationContext).enqueueUniqueWork(
                 reminderWorkName(noteId),
-                ExistingWorkPolicy.REPLACE,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
                 workRequest,
             )
         }
