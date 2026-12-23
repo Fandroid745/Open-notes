@@ -157,6 +157,8 @@
     <string name="language_en">Inggris</string>
     <string name="language_es">Spanyol</string>
     <string name="language_fr">Perancis</string>
+    <string name="language_pl">Polandia</string>
+    <string name="language_in">Bahasa Indonesia</string>
     <string name="widget_tap_to_select">Ketuk untuk memilih catatan</string>
     <string name="widget_select_a_note">Pilih catatan</string>
     <string name="widget_no_notes_found">Catatan tidak ditemukan</string>
