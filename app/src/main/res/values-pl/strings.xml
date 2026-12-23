@@ -113,7 +113,7 @@
     <string name="export_notes_title">Eksportuj notatki</string>
     <string name="export_notes_subtitle">Zapisz swoje notatki w archiwum ZIP</string>
     <string name="import_notes_title">Importuj notatki</string>
-    <string name="import_notes_subtitle">Wczytaj notatki z kopii zapasowej JSON lub ZIP</string>
+    <string name="import_notes_subtitle">Wczytaj notatki z kopii zapasowej JSON/ZIP lub z pliku tekstowego/Markdown</string>
     <string name="notes_exported_msg">Pomyślnie wyeksportowano notatki</string>
     <string name="notes_imported_msg">Zaimportowano notatki</string>
     <string name="about_title">O aplikacji</string>
