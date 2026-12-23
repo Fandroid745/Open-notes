@@ -189,6 +189,8 @@
     <string name="language_en">English</string>
     <string name="language_es">Spanish</string>
     <string name="language_fr">French</string>
+    <string name="language_pl">Polish</string>
+    <string name="language_in">Indonesian</string>
 
     <!-- Widgets -->
     <string name="widget_tap_to_select">Tap to select a note</string>

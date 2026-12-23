@@ -102,6 +102,8 @@
     <string name="language_en">Anglais</string>
     <string name="language_es">Espagnol</string>
     <string name="language_fr">Français</string>
+    <string name="language_pl">Polonais</string>
+    <string name="language_in">Indonésien</string>
     <string name="repeat_does_not_repeat">Ne répétez pas</string>
     <string name="repeat_daily">Daily</string>
     <string name="repeat_weekly">Semaine</string>

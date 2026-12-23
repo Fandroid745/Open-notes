@@ -140,6 +140,7 @@
     <string name="language_es">Hiszpański</string>
     <string name="language_fr">Francuski</string>
     <string name="language_pl">Polski</string>
+    <string name="language_in">Indonezyjski</string>
 
     <!-- Widgets -->
     <string name="widget_tap_to_select">Dotknij, aby wybrać notatkę</string>

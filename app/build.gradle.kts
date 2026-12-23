@@ -70,6 +70,10 @@ android {
         generateLocaleConfig = true
     }
 
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

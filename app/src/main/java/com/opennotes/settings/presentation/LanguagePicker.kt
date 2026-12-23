@@ -54,6 +54,8 @@ val supportedLanguages =
         LanguageOption(R.string.language_en, "en"),
         LanguageOption(R.string.language_es, "es"),
         LanguageOption(R.string.language_fr, "fr"),
+        LanguageOption(R.string.language_pl, "pl"),
+        LanguageOption(R.string.language_in, "in"),
     )
 
 @OptIn(ExperimentalMaterial3Api::class)

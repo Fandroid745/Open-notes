@@ -82,6 +82,8 @@
     <string name="language_en">Inglés</string>
     <string name="language_es">Español</string>
     <string name="language_fr">Francés</string>
+    <string name="language_pl">Polaco</string>
+    <string name="language_in">Indonesio</string>
     <string name="navigate_desc">Navegar</string>
     <string name="settings_behavior_title">Comportamiento</string>
     <string name="settings_behavior_subtitle">Modo de lectura, modo de marcado</string>
